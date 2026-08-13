@@ -4,436 +4,119 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>811 — SOS Extreme Studio</title>
-
-    <!-- Telegram WebApp SDK -->
+    <!-- Telegram SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
     <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="./style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app" class="app-container">
+    <div id="app" class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="brand-badge">811</div>
+                <div class="brand-titles">
+                    <h1>SOS EXTREME STUDIO</h1>
+                    <span class="sub-title">SMART DISPATCH SYSTEM</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="live-pulse"></span>
+                <span class="status-text">LIVE</span>
+            </div>
+        </header>
 
-    <!-- ═══════════════════════ HEADER ═══════════════════════ -->
-    <header class="app-header">
-        <div class="logo-area">
-            <div class="brand-badge">811</div>
-            <div class="brand-titles">
-                <h1>SOS EXTREME STUDIO</h1>
-                <span class="sub-title">SMART DISPATCH &amp; MATCHING SYSTEM</span>
+        <!-- NAVIGATION -->
+        <nav class="nav-tabs">
+            <button class="nav-btn active" data-tab="showcase"><i>🎞</i><span>Showcase</span></button>
+            <button class="nav-btn" data-tab="fast-order"><i>⚡</i><span>I Need This</span></button>
+            <button class="nav-btn" data-tab="style-dna"><i>🧬</i><span>Style DNA</span></button>
+            <button class="nav-btn" data-tab="editors"><i>🏆</i><span>Editors</span></button>
+            <button class="nav-btn" data-tab="my-orders"><i>📦</i><span>Mening</span></button>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- TAB 1: SHOWCASE -->
+            <section id="tab-showcase" class="tab-content active">
+                <div class="section-banner">
+                    <h2>ANONYMOUS SHOWCASE</h2>
+                    <p>Montajchilarning eng zo'r ishlari galereyasi.</p>
+                </div>
+                <div class="category-filters">
+                    <button class="cat-chip active" data-cat="ALL">Barchasi</button>
+                    <button class="cat-chip" data-cat="REELS">Reels</button>
+                    <button class="cat-chip" data-cat="ADS">Ads</button>
+                    <button class="cat-chip" data-cat="MOTION">Motion</button>
+                </div>
+                <div class="showcase-grid" id="showcaseGrid"></div>
+            </section>
+
+            <!-- TAB 2: FAST ORDER -->
+            <section id="tab-fast-order" class="tab-content">
+                <div class="wizard-card">
+                    <h3>⚡ TEZKOR BUYURTMA</h3>
+                    <div class="form-group">
+                        <label>Video Turi</label>
+                        <select id="orderType" class="form-input">
+                            <option value="150000">Reels / TikTok</option>
+                            <option value="400000">Ads / Reklama</option>
+                            <option value="600000">YouTube Longform</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Muddat (Deadline)</label>
+                        <input type="range" id="deadlineRange" min="2" max="72" value="24" class="range-slider">
+                        <div class="deadline-label"><span id="hoursVal">24</span> soat</div>
+                        <div class="risk-meter"><div id="riskFill" class="risk-fill"></div></div>
+                        <p id="riskText" class="risk-desc"></p>
+                    </div>
+                    <div class="price-box">
+                        <span>UMUMIY NARX:</span>
+                        <h2 id="totalPrice">250,000 UZS</h2>
+                    </div>
+                    <button class="btn-primary" id="btnPlaceOrder">BUYURTMA BERISH (20% DEPOSIT)</button>
+                </div>
+            </section>
+
+            <!-- TAB 3: STYLE DNA -->
+            <section id="tab-style-dna" class="tab-content">
+                <div class="dna-hero">
+                    <h2>🧬 STYLE DNA MATCHER</h2>
+                    <p>Yoqqan 3 ta videoni tanlang, biz sizga mos montajchini topamiz.</p>
+                </div>
+                <div class="dna-grid" id="dnaGrid"></div>
+            </section>
+
+            <!-- TAB 4: EDITORS -->
+            <section id="tab-editors" class="tab-content">
+                <div class="editors-list" id="editorsList"></div>
+            </section>
+
+            <!-- TAB 5: MY ORDERS -->
+            <section id="tab-my-orders" class="tab-content">
+                <div id="ordersContainer"></div>
+            </section>
+        </main>
+
+        <!-- MODAL: CHECKOUT & ESCROW -->
+        <div class="modal-overlay hidden" id="modalCheckout">
+            <div class="modal-card">
+                <h3>Xavfsiz Escrow To'lovi</h3>
+                <div class="escrow-info">
+                    <p>1. Hozir: <strong>20% Bo'nak</strong></p>
+                    <p>2. Demo: <strong>Suv belgisi bilan</strong></p>
+                    <p>3. Final: <strong>80% To'lovdan so'ng Original</strong></p>
+                </div>
+                <button class="btn-primary" id="confirmPayment">TO'LOVNI TASDIQLASH</button>
+                <button class="btn-secondary" onclick="closeModal()">YOPISH</button>
             </div>
         </div>
-        <div class="header-status">
-            <span class="live-pulse"></span>
-            <span class="status-text">LIVE</span>
-        </div>
-    </header>
 
-    <!-- ═══════════════════════ NAV TABS ═══════════════════════ -->
-    <nav class="nav-tabs">
-        <button class="nav-btn active" data-tab="showcase">
-            <span class="nav-icon">🎞</span>
-            <span class="nav-label">Showcase</span>
-        </button>
-        <button class="nav-btn" data-tab="fast-order">
-            <span class="nav-icon">⚡</span>
-            <span class="nav-label">I Need This</span>
-        </button>
-        <button class="nav-btn" data-tab="style-dna">
-            <span class="nav-icon">🧪</span>
-            <span class="nav-label">Style DNA</span>
-        </button>
-        <button class="nav-btn" data-tab="editors">
-            <span class="nav-icon">🏆</span>
-            <span class="nav-label">Editors</span>
-        </button>
-        <button class="nav-btn" data-tab="my-orders">
-            <span class="nav-icon">📦</span>
-            <span class="nav-label">Buyurtmam</span>
-        </button>
-    </nav>
-
-    <!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
-    <main class="main-content">
-
-        <!-- ─────────────────── TAB 1: SHOWCASE ─────────────────── -->
-        <section id="tab-showcase" class="tab-content active">
-            <div class="section-banner">
-                <h2>ANONYMOUS SHOWCASE</h2>
-                <p>Eng zo'r montaj ishlari. Montajchi ismi yashirilgan, narx va ko'rsatkichlar ochiq.</p>
-            </div>
-
-            <div class="category-filters">
-                <button class="cat-chip active" data-cat="ALL">Barchasi</button>
-                <button class="cat-chip" data-cat="REELS">Reels</button>
-                <button class="cat-chip" data-cat="ADS">Ads</button>
-                <button class="cat-chip" data-cat="YOUTUBE">YouTube</button>
-                <button class="cat-chip" data-cat="CINEMATIC">Cinematic</button>
-                <button class="cat-chip" data-cat="MOTION">Motion</button>
-                <button class="cat-chip" data-cat="PODCAST">Podcast</button>
-            </div>
-
-            <div class="showcase-grid" id="showcaseGrid">
-                <!-- Cards rendered via app.js -->
-            </div>
-        </section>
-
-
-        <!-- ─────────────────── TAB 2: I NEED THIS ─────────────────── -->
-        <section id="tab-fast-order" class="tab-content">
-            <div class="wizard-card">
-                <div class="wizard-header">
-                    <h2>⚡ "I NEED THIS EDITED"</h2>
-                    <p>30 soniyada buyurtma yaratish. Shablonli tezkor generator.</p>
-                </div>
-
-                <form id="fastOrderForm" onsubmit="event.preventDefault();">
-
-                    <!-- STEP 1: WHAT -->
-                    <div class="form-group">
-                        <label class="form-label">1. WHAT? — Video Turi</label>
-                        <div class="type-selector-grid">
-                            <button type="button" class="type-opt active" data-type="Reels / TikTok">
-                                <span class="opt-icon">📱</span><span>Reels / TikTok</span>
-                            </button>
-                            <button type="button" class="type-opt" data-type="Ads / Commercial">
-                                <span class="opt-icon">🎯</span><span>Ads / Reklama</span>
-                            </button>
-                            <button type="button" class="type-opt" data-type="YouTube Longform">
-                                <span class="opt-icon">🎬</span><span>YouTube Long</span>
-                            </button>
-                            <button type="button" class="type-opt" data-type="Motion Graphics">
-                                <span class="opt-icon">🎨</span><span>Motion Graphics</span>
-                            </button>
-                            <button type="button" class="type-opt" data-type="Cinematic">
-                                <span class="opt-icon">🎞</span><span>Cinematic</span>
-                            </button>
-                            <button type="button" class="type-opt" data-type="Podcast">
-                                <span class="opt-icon">🎙</span><span>Podcast</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- STEP 2: DEADLINE + RISK METER -->
-                    <div class="form-group">
-                        <label class="form-label">2. WHEN? — Tugallanish Muddati</label>
-                        <div class="deadline-input-wrap">
-                            <input type="number" id="deadlineHours" class="form-input"
-                                   placeholder="Masalan: 4" value="4" min="1" max="168">
-                            <span class="input-unit">soat ichida</span>
-                        </div>
-                        <div class="risk-meter-container" id="riskMeterBox">
-                            <div class="risk-indicator-bar" id="riskBar"></div>
-                            <div class="risk-info">
-                                <span class="risk-badge" id="riskBadge">🔴 EXTREME DEADLINE</span>
-                                <span class="risk-desc" id="riskDesc">4h remaining — SOS 811 Priority!</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- STEP 3: STYLE TAGS -->
-                    <div class="form-group">
-                        <label class="form-label">3. STYLE — Vizual Effektlar</label>
-                        <div class="tag-cloud">
-                            <span class="style-tag active" data-tag="Fast Pacing">⚡ Fast Pacing</span>
-                            <span class="style-tag active" data-tag="Subtitles">📝 Subtitles</span>
-                            <span class="style-tag" data-tag="Cinematic Grade">🎨 Cinematic Grade</span>
-                            <span class="style-tag" data-tag="Glitch Transitions">💥 Glitch FX</span>
-                            <span class="style-tag" data-tag="3D Elements">🔮 3D Elements</span>
-                            <span class="style-tag" data-tag="Minimalist">✨ Minimalist</span>
-                            <span class="style-tag" data-tag="Color Grading">🌈 Color Grade</span>
-                            <span class="style-tag" data-tag="Sound Design">🎵 Sound Design</span>
-                        </div>
-                    </div>
-
-                    <!-- STEP 4: BUDGET -->
-                    <div class="form-group">
-                        <label class="form-label">4. BUDGET — Bir video uchun budjet</label>
-                        <div class="budget-slider-wrap">
-                            <input type="range" id="budgetRange"
-                                   min="100000" max="1000000" step="50000" value="250000"
-                                   class="range-slider">
-                            <div class="budget-value-display">
-                                <span>Mo'ljal:</span>
-                                <strong id="budgetValue">250,000 so'm</strong>
-                            </div>
-                            <div class="budget-presets">
-                                <button type="button" class="preset-btn" data-val="150000">150k</button>
-                                <button type="button" class="preset-btn" data-val="300000">300k</button>
-                                <button type="button" class="preset-btn active" data-val="250000">250k</button>
-                                <button type="button" class="preset-btn" data-val="500000">500k</button>
-                                <button type="button" class="preset-btn" data-val="750000">750k</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="button" class="btn-primary" id="btnMatchEditor">
-                        🚀 ENG YAXSHI MONTAJCHINI TOPISH
-                    </button>
-                </form>
-            </div>
-        </section>
-
-
-        <!-- ─────────────────── TAB 3: STYLE DNA ─────────────────── -->
-        <section id="tab-style-dna" class="tab-content">
-            <div class="dna-hero-card">
-                <div class="dna-badge">🧪 AI STYLE DNA MATCHER</div>
-                <h2>"I WANT SOMETHING LIKE THESE"</h2>
-                <p>Quyidan o'zingizga yoqqan <strong>3 ta video</strong> namunasini tanlang. Tizim ularning Stil DNK-sini hisoblab, mos montajchini taklif qiladi.</p>
-            </div>
-
-            <div class="dna-selection-bar">
-                <div class="counter-text">Tanlangan: <strong id="dnaCount">0 / 3</strong></div>
-                <button class="btn-secondary-sm" id="btnResetDna">Tozalash</button>
-            </div>
-
-            <div class="dna-samples-grid" id="dnaSamplesGrid">
-                <!-- Rendered via app.js -->
-            </div>
-
-            <div class="dna-result-card hidden" id="dnaResultCard">
-                <div class="dna-result-header">
-                    <span class="dna-icon">🧬</span>
-                    <div>
-                        <h3>HISOBLANGAN STYLE DNA</h3>
-                        <p class="dna-subtitle">3 ta video tahlil qilindi</p>
-                    </div>
-                </div>
-                <div class="dna-attributes" id="dnaAttributesList"></div>
-                <div class="dna-match-editor">
-                    <div class="matched-avatar">811</div>
-                    <div class="matched-details">
-                        <span class="matched-label">BEST STYLE MATCH</span>
-                        <h4 id="matchedEditorName">Editor #247 (Senior)</h4>
-                        <span class="match-percentage">98% Style DNA Similarity</span>
-                    </div>
-                    <button class="btn-primary-sm" id="btnOrderDnaMatch">Buyurtma</button>
-                </div>
-            </div>
-        </section>
-
-
-        <!-- ─────────────────── TAB 4: EDITORS MATRIX ─────────────────── -->
-        <section id="tab-editors" class="tab-content">
-            <div class="section-banner">
-                <h2>🏆 EDITORS SKILL MATRIX</h2>
-                <p>811 ichki reyting tizimi. Ko'rsatkichlar bajarilgan ishlar va mijozlar bahosi asosida hisoblanadi.</p>
-            </div>
-            <div class="editors-list" id="editorsMatrixList">
-                <!-- Rendered via app.js -->
-            </div>
-        </section>
-
-
-        <!-- ─────────────────── TAB 5: MY ORDERS (ESCROW) ─────────────────── -->
-        <section id="tab-my-orders" class="tab-content">
-            <div class="section-banner">
-                <h2>📦 BUYURTMALARIM</h2>
-                <p>Barcha faol va yakunlangan buyurtmalaringiz va to'lov holatlari.</p>
-            </div>
-
-            <!-- EMPTY STATE (shown when no orders) -->
-            <div class="empty-orders" id="emptyOrders">
-                <div class="empty-icon">📭</div>
-                <p>Hali buyurtma yo'q.</p>
-                <button class="btn-primary" id="btnGoOrder" style="margin-top:16px;">
-                    ⚡ Buyurtma Berish
-                </button>
-            </div>
-
-            <!-- ORDERS LIST -->
-            <div class="orders-list" id="ordersList" style="display:none;">
-                <!-- Rendered via app.js -->
-            </div>
-        </section>
-
-    </main>
-
-    <!-- ═══════════════════════ CHECKOUT MODAL ═══════════════════════ -->
-    <div class="modal-overlay hidden" id="checkoutModal">
-        <div class="modal-card">
-            <button class="modal-close" id="btnCloseModal">✕</button>
-
-            <div class="modal-header">
-                <span class="modal-icon">⚡</span>
-                <h2>SMART MATCH TOPILDI!</h2>
-                <p>Sizning talablaringizga mos montajchi aniqlandi.</p>
-            </div>
-
-            <div class="match-profile-box">
-                <div class="editor-header">
-                    <div class="editor-avatar-lg">811</div>
-                    <div>
-                        <h3 id="modalEditorTitle">Editor #247 (Senior)</h3>
-                        <div class="editor-score-pill">⭐ Score: 98/100</div>
-                    </div>
-                </div>
-
-                <div class="order-summary-list">
-                    <div class="summary-item">
-                        <span>Video turi:</span>
-                        <strong id="summaryType">—</strong>
-                    </div>
-                    <div class="summary-item">
-                        <span>Muddat:</span>
-                        <strong id="summaryDeadline">—</strong>
-                    </div>
-                    <div class="summary-item">
-                        <span>Taxminiy narx:</span>
-                        <strong id="summaryPrice">—</strong>
-                    </div>
-                    <div class="summary-item deposit-highlight">
-                        <span>20% Bo'nak (Escrow Deposit):</span>
-                        <strong id="summaryDeposit">—</strong>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ESCROW FLOW EXPLANATION -->
-            <div class="escrow-steps">
-                <div class="escrow-step">
-                    <span class="step-num">1</span>
-                    <div>
-                        <strong>20% Bo'nak</strong>
-                        <p>Siz hozir faqat 20% to'laysiz. Pul bot kafolat fondida qulflanadi.</p>
-                    </div>
-                </div>
-                <div class="escrow-step">
-                    <span class="step-num">2</span>
-                    <div>
-                        <strong>Demo Tekshiruv</strong>
-                        <p>Tayyor bo'lgach ovosiz preview video + alohida bir martalik ovoz fayl yuboriladi. Skrinshotdan himoyalangan.</p>
-                    </div>
-                </div>
-                <div class="escrow-step">
-                    <span class="step-num">3</span>
-                    <div>
-                        <strong>80% Final To'lov</strong>
-                        <p>Demoni ma'qullasangiz — qolgan 80% to'laysiz va original ZIP fayl unlock bo'ladi.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="escrow-notice">
-                🔒 <b>811 Escrow Kafolati:</b> Montajchi pulni faqat original faylni yuklaganda oladi. Ish bajarilmasa — to'liq qaytariladi.
-            </div>
-
-            <button class="btn-primary" id="btnConfirmEscrow">
-                💳 20% BO'NAK TO'LASH VA ISHNI BOSHLASH
-            </button>
-        </div>
+        <!-- TOAST MESSAGE -->
+        <div id="toast" class="toast hidden"></div>
     </div>
-
-    <!-- ═══════════════════════ DEMO REVIEW MODAL ═══════════════════════ -->
-    <div class="modal-overlay hidden" id="demoReviewModal">
-        <div class="modal-card">
-            <button class="modal-close" id="btnCloseDemoModal">✕</button>
-
-            <div class="modal-header">
-                <span class="modal-icon">🎬</span>
-                <h2>DEMO TEKSHIRUV</h2>
-                <p>Iltimos, pastdagi demo videoni diqqat bilan ko'ring va qaror qabul qiling.</p>
-            </div>
-
-            <!-- DEMO VIDEO PREVIEW AREA -->
-            <div class="demo-video-box">
-                <div class="demo-watermark-preview">
-                    <div class="wm-grid">
-                        <span>SOS STUDIO DEMO PREVIEW</span>
-                        <span>SOS STUDIO DEMO PREVIEW</span>
-                        <span>SOS STUDIO DEMO PREVIEW</span>
-                        <span>SOS STUDIO DEMO PREVIEW</span>
-                        <span>SOS STUDIO DEMO PREVIEW</span>
-                        <span>SOS STUDIO DEMO PREVIEW</span>
-                    </div>
-                    <div class="demo-play-center">
-                        <div class="demo-play-btn">▶</div>
-                        <p class="demo-play-label">Ovosiz Preview</p>
-                    </div>
-                </div>
-                <div class="demo-audio-strip">
-                    <span class="audio-icon">🔊</span>
-                    <div>
-                        <strong>Ovozli Versiya</strong>
-                        <p>Bir martalik eshitish — Telegram orqali yuboriladi</p>
-                    </div>
-                    <button class="btn-secondary-sm" id="btnRequestAudio">
-                        So'rash
-                    </button>
-                </div>
-            </div>
-
-            <div class="demo-actions">
-                <button class="btn-approve" id="btnApproveDemoFull">
-                    ✅ Ma'qul — 80% To'layman
-                </button>
-                <button class="btn-reject" id="btnRejectDemo">
-                    ❌ Rad etish / Qayta ishlash
-                </button>
-            </div>
-
-            <!-- FEEDBACK FORM (appears on reject) -->
-            <div class="feedback-form hidden" id="feedbackForm">
-                <label class="form-label">📝 Feedback (O'zgartirish talablari)</label>
-                <textarea id="feedbackText" class="feedback-textarea"
-                          placeholder="Nimani o'zgartirishni xohlaysiz? (Iltimos, shaxsiy ma'lumot yozmang)"></textarea>
-                <div class="feedback-warning hidden" id="feedbackWarning">
-                    <span>⚠️</span>
-                    <p id="feedbackWarningText">Feedbackda shaxsiy kontakt ma'lumotlari aniqlandi va bloklandi.</p>
-                </div>
-                <button class="btn-primary" id="btnSendFeedback">
-                    📤 Feedbackni Yuborish
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ═══════════════════════ FINAL PAYMENT MODAL ═══════════════════════ -->
-    <div class="modal-overlay hidden" id="finalPayModal">
-        <div class="modal-card">
-            <button class="modal-close" id="btnCloseFinalModal">✕</button>
-
-            <div class="modal-header">
-                <span class="modal-icon">🔓</span>
-                <h2>FINAL TO'LOV</h2>
-                <p>Original ZIP fayl to'lovdan so'ng avtomatik unlock bo'ladi.</p>
-            </div>
-
-            <div class="final-pay-box">
-                <div class="final-row">
-                    <span>Jami narx:</span>
-                    <strong id="finalTotalPrice">—</strong>
-                </div>
-                <div class="final-row paid">
-                    <span>✅ To'langan (20% Bo'nak):</span>
-                    <strong id="finalPaidAmount">—</strong>
-                </div>
-                <div class="final-row remaining">
-                    <span>💳 Qolgan to'lov (80%):</span>
-                    <strong id="finalRemaining">—</strong>
-                </div>
-            </div>
-
-            <div class="unlock-preview">
-                <div class="lock-icon" id="lockIcon">🔒</div>
-                <div>
-                    <strong>original_video.zip</strong>
-                    <p>To'lovdan so'ng shu ZIP fayl Telegram'ga tushadi</p>
-                </div>
-            </div>
-
-            <button class="btn-primary" id="btnConfirmFinalPay">
-                🔓 80% TO'LASH VA ZIP OLISH
-            </button>
-        </div>
-    </div>
-
-</div>
-<script src="./app.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
