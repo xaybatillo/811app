@@ -1,122 +1,424 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>811 — SOS Extreme Studio</title>
-    <!-- Telegram SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>811 — SOS Studio</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="app" class="app-container">
-        <!-- HEADER -->
-        <header class="app-header">
-            <div class="logo-area">
-                <div class="brand-badge">811</div>
-                <div class="brand-titles">
-                    <h1>SOS EXTREME STUDIO</h1>
-                    <span class="sub-title">SMART DISPATCH SYSTEM</span>
-                </div>
-            </div>
-            <div class="header-status">
-                <span class="live-pulse"></span>
-                <span class="status-text">LIVE</span>
-            </div>
-        </header>
 
-        <!-- NAVIGATION -->
-        <nav class="nav-tabs">
-            <button class="nav-btn active" data-tab="showcase"><i>🎞</i><span>Showcase</span></button>
-            <button class="nav-btn" data-tab="fast-order"><i>⚡</i><span>I Need This</span></button>
-            <button class="nav-btn" data-tab="style-dna"><i>🧬</i><span>Style DNA</span></button>
-            <button class="nav-btn" data-tab="editors"><i>🏆</i><span>Editors</span></button>
-            <button class="nav-btn" data-tab="my-orders"><i>📦</i><span>Mening</span></button>
-        </nav>
+<div id="app">
 
-        <!-- MAIN CONTENT -->
-        <main class="main-content">
-            <!-- TAB 1: SHOWCASE -->
-            <section id="tab-showcase" class="tab-content active">
-                <div class="section-banner">
-                    <h2>ANONYMOUS SHOWCASE</h2>
-                    <p>Montajchilarning eng zo'r ishlari galereyasi.</p>
-                </div>
-                <div class="category-filters">
-                    <button class="cat-chip active" data-cat="ALL">Barchasi</button>
-                    <button class="cat-chip" data-cat="REELS">Reels</button>
-                    <button class="cat-chip" data-cat="ADS">Ads</button>
-                    <button class="cat-chip" data-cat="MOTION">Motion</button>
-                </div>
-                <div class="showcase-grid" id="showcaseGrid"></div>
-            </section>
+  <!-- ═══ HEADER ═══ -->
+  <header class="header">
+    <div class="header-brand">
+      <span class="header-logo">811</span>
+      <div>
+        <div class="header-title">SOS STUDIO</div>
+        <div class="header-sub">SMART DISPATCH SYSTEM</div>
+      </div>
+    </div>
+    <div class="header-live">
+      <span class="live-dot"></span>LIVE
+    </div>
+  </header>
 
-            <!-- TAB 2: FAST ORDER -->
-            <section id="tab-fast-order" class="tab-content">
-                <div class="wizard-card">
-                    <h3>⚡ TEZKOR BUYURTMA</h3>
-                    <div class="form-group">
-                        <label>Video Turi</label>
-                        <select id="orderType" class="form-input">
-                            <option value="150000">Reels / TikTok</option>
-                            <option value="400000">Ads / Reklama</option>
-                            <option value="600000">YouTube Longform</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Muddat (Deadline)</label>
-                        <input type="range" id="deadlineRange" min="2" max="72" value="24" class="range-slider">
-                        <div class="deadline-label"><span id="hoursVal">24</span> soat</div>
-                        <div class="risk-meter"><div id="riskFill" class="risk-fill"></div></div>
-                        <p id="riskText" class="risk-desc"></p>
-                    </div>
-                    <div class="price-box">
-                        <span>UMUMIY NARX:</span>
-                        <h2 id="totalPrice">250,000 UZS</h2>
-                    </div>
-                    <button class="btn-primary" id="btnPlaceOrder">BUYURTMA BERISH (20% DEPOSIT)</button>
-                </div>
-            </section>
+  <!-- ═══ ROLE SWITCHER (mijoz / montajchi) ═══ -->
+  <div class="role-bar">
+    <button class="role-btn active" data-role="client">Mijoz</button>
+    <button class="role-btn" data-role="editor">Montajchi</button>
+  </div>
 
-            <!-- TAB 3: STYLE DNA -->
-            <section id="tab-style-dna" class="tab-content">
-                <div class="dna-hero">
-                    <h2>🧬 STYLE DNA MATCHER</h2>
-                    <p>Yoqqan 3 ta videoni tanlang, biz sizga mos montajchini topamiz.</p>
-                </div>
-                <div class="dna-grid" id="dnaGrid"></div>
-            </section>
+  <!-- ═══ NAV ═══ -->
+  <nav class="nav" id="clientNav">
+    <button class="nav-item active" data-tab="showcase">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Showcase</span>
+    </button>
+    <button class="nav-item" data-tab="order">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>Buyurtma</span>
+    </button>
+    <button class="nav-item" data-tab="dna">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Style DNA</span>
+    </button>
+    <button class="nav-item" data-tab="editors">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Editors</span>
+    </button>
+    <button class="nav-item" data-tab="myorders">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Mening</span>
+    </button>
+  </nav>
 
-            <!-- TAB 4: EDITORS -->
-            <section id="tab-editors" class="tab-content">
-                <div class="editors-list" id="editorsList"></div>
-            </section>
+  <nav class="nav hidden" id="editorNav">
+    <button class="nav-item active" data-tab="eportfolio">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Portfolio</span>
+    </button>
+    <button class="nav-item" data-tab="eorders">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Buyurtmalar</span>
+    </button>
+    <button class="nav-item" data-tab="eearnings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Daromad</span>
+    </button>
+  </nav>
 
-            <!-- TAB 5: MY ORDERS -->
-            <section id="tab-my-orders" class="tab-content">
-                <div id="ordersContainer"></div>
-            </section>
-        </main>
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
 
-        <!-- MODAL: CHECKOUT & ESCROW -->
-        <div class="modal-overlay hidden" id="modalCheckout">
-            <div class="modal-card">
-                <h3>Xavfsiz Escrow To'lovi</h3>
-                <div class="escrow-info">
-                    <p>1. Hozir: <strong>20% Bo'nak</strong></p>
-                    <p>2. Demo: <strong>Suv belgisi bilan</strong></p>
-                    <p>3. Final: <strong>80% To'lovdan so'ng Original</strong></p>
-                </div>
-                <button class="btn-primary" id="confirmPayment">TO'LOVNI TASDIQLASH</button>
-                <button class="btn-secondary" onclick="closeModal()">YOPISH</button>
-            </div>
+    <!-- ─── SHOWCASE ─── -->
+    <section id="tab-showcase" class="tab active">
+      <div class="section-head">
+        <h2 class="section-title">SHOWCASE</h2>
+        <p class="section-desc">Anonim portfolio. Ismlar yashirilgan, narxlar ochiq.</p>
+      </div>
+      <div class="filters" id="showcaseFilters">
+        <button class="filter-btn active" data-cat="ALL">Barchasi</button>
+        <button class="filter-btn" data-cat="REELS">Reels</button>
+        <button class="filter-btn" data-cat="ADS">Ads</button>
+        <button class="filter-btn" data-cat="YOUTUBE">YouTube</button>
+        <button class="filter-btn" data-cat="CINEMATIC">Cinematic</button>
+        <button class="filter-btn" data-cat="MOTION">Motion</button>
+        <button class="filter-btn" data-cat="PODCAST">Podcast</button>
+      </div>
+      <div class="portfolio-grid" id="showcaseGrid"></div>
+    </section>
+
+    <!-- ─── BUYURTMA ─── -->
+    <section id="tab-order" class="tab">
+      <div class="section-head">
+        <h2 class="section-title">BUYURTMA BERISH</h2>
+        <p class="section-desc">30 soniyada to'liq buyurtma. Hech narsa o'tkazib yuborilmaydi.</p>
+      </div>
+
+      <div class="order-form">
+        <!-- Video turi -->
+        <div class="form-block">
+          <div class="form-label">Video turi</div>
+          <div class="type-grid" id="typeGrid">
+            <button class="type-btn active" data-type="Reels / TikTok">
+              <span class="type-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+              </span>
+              <span>Reels</span>
+            </button>
+            <button class="type-btn" data-type="Ads / Commercial">
+              <span class="type-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+              </span>
+              <span>Ads</span>
+            </button>
+            <button class="type-btn" data-type="YouTube Longform">
+              <span class="type-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              </span>
+              <span>YouTube</span>
+            </button>
+            <button class="type-btn" data-type="Motion Graphics">
+              <span class="type-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+              <span>Motion</span>
+            </button>
+            <button class="type-btn" data-type="Cinematic">
+              <span class="type-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 10 5-3v10l-5-3V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3"/></svg>
+              </span>
+              <span>Cinematic</span>
+            </button>
+            <button class="type-btn" data-type="Podcast">
+              <span class="type-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </span>
+              <span>Podcast</span>
+            </button>
+          </div>
         </div>
 
-        <!-- TOAST MESSAGE -->
-        <div id="toast" class="toast hidden"></div>
+        <!-- Deadline -->
+        <div class="form-block">
+          <div class="form-label">Muddat (soatda)</div>
+          <div class="deadline-row">
+            <input type="number" id="deadlineInput" class="num-input" value="24" min="1" max="168">
+            <span class="num-label">soat</span>
+          </div>
+          <div class="risk-bar-wrap" id="riskWrap">
+            <div class="risk-track"><div class="risk-fill" id="riskFill"></div></div>
+            <div class="risk-label" id="riskLabel">SAFE DEADLINE</div>
+          </div>
+        </div>
+
+        <!-- Stil teglari -->
+        <div class="form-block">
+          <div class="form-label">Stil teglari</div>
+          <div class="tag-wrap" id="styleTagWrap">
+            <span class="tag" data-tag="Fast Pacing">Fast Pacing</span>
+            <span class="tag" data-tag="Subtitles">Subtitles</span>
+            <span class="tag" data-tag="Cinematic Grade">Cinematic Grade</span>
+            <span class="tag" data-tag="Glitch FX">Glitch FX</span>
+            <span class="tag" data-tag="3D Elements">3D Elements</span>
+            <span class="tag" data-tag="Minimalist">Minimalist</span>
+            <span class="tag" data-tag="Color Grade">Color Grade</span>
+            <span class="tag" data-tag="Sound Design">Sound Design</span>
+          </div>
+        </div>
+
+        <!-- Budjet -->
+        <div class="form-block">
+          <div class="form-label-row">
+            <span class="form-label">Budjet</span>
+            <span class="budget-display" id="budgetDisplay">250,000 so'm</span>
+          </div>
+          <input type="range" id="budgetSlider" class="slider" min="100000" max="1000000" step="50000" value="250000">
+          <div class="budget-presets" id="budgetPresets">
+            <button class="preset" data-val="150000">150k</button>
+            <button class="preset" data-val="250000">250k</button>
+            <button class="preset" data-val="400000">400k</button>
+            <button class="preset" data-val="600000">600k</button>
+            <button class="preset" data-val="1000000">1M</button>
+          </div>
+        </div>
+
+        <button class="cta-btn" id="btnCreateOrder">BUYURTMA BERISH</button>
+      </div>
+    </section>
+
+    <!-- ─── STYLE DNA ─── -->
+    <section id="tab-dna" class="tab">
+      <div class="section-head">
+        <h2 class="section-title">STYLE DNA</h2>
+        <p class="section-desc">3 ta namuna tanlang — tizim sizning stil DNK-ingizni hisoblab, eng mos montajchini topadi.</p>
+      </div>
+      <div class="dna-counter-row">
+        <span id="dnaCounter">0 / 3 tanlangan</span>
+        <button class="link-btn" id="btnDnaReset">Tozalash</button>
+      </div>
+      <div class="dna-grid" id="dnaGrid"></div>
+      <div class="dna-result hidden" id="dnaResult">
+        <div class="dna-result-title">STYLE DNA NATIJA</div>
+        <div class="dna-tags" id="dnaTags"></div>
+        <div class="dna-match-card">
+          <div class="match-avatar">811</div>
+          <div class="match-info">
+            <div class="match-label">BEST MATCH</div>
+            <div class="match-name" id="dnaMatchName">Editor #247</div>
+            <div class="match-score">98% mos keladi</div>
+          </div>
+          <button class="cta-btn-sm" id="btnDnaOrder">Buyurtma</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── EDITORS ─── -->
+    <section id="tab-editors" class="tab">
+      <div class="section-head">
+        <h2 class="section-title">EDITORS</h2>
+        <p class="section-desc">811 ichki reyting tizimi. Ball bajarilgan ishlar asosida hisoblanadi.</p>
+      </div>
+      <div class="editors-list" id="editorsList"></div>
+    </section>
+
+    <!-- ─── MENING BUYURTMALARIM ─── -->
+    <section id="tab-myorders" class="tab">
+      <div class="section-head">
+        <h2 class="section-title">BUYURTMALARIM</h2>
+        <p class="section-desc">Faol va yakunlangan buyurtmalar.</p>
+      </div>
+      <div id="myOrdersEmpty" class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <p>Hali buyurtma yo'q</p>
+        <button class="cta-btn" id="btnGoOrder">Buyurtma berish</button>
+      </div>
+      <div id="myOrdersList" class="orders-list hidden"></div>
+    </section>
+
+    <!-- ─── EDITOR: PORTFOLIO ─── -->
+    <section id="tab-eportfolio" class="tab hidden">
+      <div class="section-head">
+        <h2 class="section-title">PORTFOLIO</h2>
+        <p class="section-desc">O'zingizning eng zo'r ishlaringizni qo'shing.</p>
+      </div>
+      <button class="cta-btn" id="btnAddWork">+ Ish qo'shish</button>
+      <div class="portfolio-grid" id="editorPortfolioGrid" style="margin-top:16px"></div>
+    </section>
+
+    <!-- ─── EDITOR: BUYURTMALAR ─── -->
+    <section id="tab-eorders" class="tab hidden">
+      <div class="section-head">
+        <h2 class="section-title">AKTIV BUYURTMALAR</h2>
+        <p class="section-desc">Sizga biriktirilgan buyurtmalar.</p>
+      </div>
+      <div id="editorOrdersList" class="orders-list"></div>
+    </section>
+
+    <!-- ─── EDITOR: DAROMAD ─── -->
+    <section id="tab-eearnings" class="tab hidden">
+      <div class="section-head">
+        <h2 class="section-title">DAROMAD</h2>
+        <p class="section-desc">Ballar va to'lovlar holati.</p>
+      </div>
+      <div class="earnings-card">
+        <div class="earnings-row">
+          <span>Ball</span>
+          <span class="earnings-val" id="editorScore">8.4 / 10</span>
+        </div>
+        <div class="earnings-row">
+          <span>Kutilayotgan (Escrow)</span>
+          <span class="earnings-val" id="editorPending">320,000 so'm</span>
+        </div>
+        <div class="earnings-row">
+          <span>Jami to'langan</span>
+          <span class="earnings-val" id="editorTotal">1,240,000 so'm</span>
+        </div>
+      </div>
+      <div class="score-warn hidden" id="scoreWarn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Ball 3/10 dan past — to'lov bloklanadi
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+<!-- ═══ MODAL: TO'LOV ═══ -->
+<div class="modal-backdrop hidden" id="payModal">
+  <div class="modal">
+    <div class="modal-drag"></div>
+    <button class="modal-close" id="btnPayClose">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <div class="modal-icon-wrap">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
     </div>
-    <script src="app.js"></script>
+    <h2 class="modal-title">TO'LOV</h2>
+    <p class="modal-sub" id="payModalSub">Buyurtma tafsilotlari</p>
+
+    <div class="pay-summary">
+      <div class="pay-row"><span>Video turi</span><strong id="psSumType">—</strong></div>
+      <div class="pay-row"><span>Muddat</span><strong id="psSumDeadline">—</strong></div>
+      <div class="pay-row"><span>Editor</span><strong id="psSumEditor">—</strong></div>
+      <div class="pay-row"><span>Jami narx</span><strong id="psSumTotal">—</strong></div>
+      <div class="pay-row pay-row-accent">
+        <span>20% Avans (hozir)</span>
+        <strong id="psSumDeposit">—</strong>
+      </div>
+    </div>
+
+    <div class="pay-methods-label">To'lov usulini tanlang</div>
+    <div class="pay-methods">
+      <button class="pay-btn" data-method="payme">Payme</button>
+      <button class="pay-btn" data-method="click">Click</button>
+      <button class="pay-btn" data-method="uzum">Uzum</button>
+      <button class="pay-btn" data-method="paynet">Paynet</button>
+    </div>
+
+    <div class="escrow-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Pul 811 Escrow fondida qulflanadi. Faqat siz "Roziman" deb tasdiqlasangiz montajchiga o'tadi.
+    </div>
+
+    <button class="cta-btn" id="btnConfirmPay">TO'LASH VA ISHNI BOSHLASH</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL: DEMO TEKSHIRUV ═══ -->
+<div class="modal-backdrop hidden" id="demoModal">
+  <div class="modal">
+    <div class="modal-drag"></div>
+    <button class="modal-close" id="btnDemoClose">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <div class="modal-icon-wrap">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+    </div>
+    <h2 class="modal-title">DEMO TEKSHIRUV</h2>
+    <p class="modal-sub">Ovosiz preview. Tasdiqlang yoki feedback yuboring.</p>
+
+    <div class="demo-preview">
+      <div class="demo-wm-grid">
+        <span>SOS STUDIO DEMO</span><span>SOS STUDIO DEMO</span>
+        <span>SOS STUDIO DEMO</span><span>SOS STUDIO DEMO</span>
+        <span>SOS STUDIO DEMO</span><span>SOS STUDIO DEMO</span>
+      </div>
+      <div class="demo-play">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+    </div>
+
+    <div class="feedback-counter" id="feedbackCounter">
+      Feedback imkoniyati: <strong id="feedbackLeft">2 / 2</strong>
+    </div>
+
+    <div class="demo-btns">
+      <button class="cta-btn" id="btnApprove">ROZIMAN — 80% TO'LAYMAN</button>
+      <button class="outline-btn" id="btnFeedback">Feedback yuborish</button>
+    </div>
+
+    <div class="feedback-area hidden" id="feedbackArea">
+      <textarea id="feedbackText" class="feedback-input" placeholder="Nima o'zgartirilsin? Shaxsiy ma'lumot yozmang."></textarea>
+      <div class="feedback-error hidden" id="feedbackError">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="feedbackErrorText">Shaxsiy ma'lumot aniqlandi — bloklandi.</span>
+      </div>
+      <button class="cta-btn" id="btnSendFeedback" style="margin-top:10px">Yuborish</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: FINAL TO'LOV ═══ -->
+<div class="modal-backdrop hidden" id="finalModal">
+  <div class="modal">
+    <div class="modal-drag"></div>
+    <button class="modal-close" id="btnFinalClose">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <div class="modal-icon-wrap">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h2 class="modal-title">FINAL TO'LOV</h2>
+
+    <div class="pay-summary">
+      <div class="pay-row"><span>Jami</span><strong id="finalTotal">—</strong></div>
+      <div class="pay-row pay-row-done"><span>To'langan (20%)</span><strong id="finalPaid">—</strong></div>
+      <div class="pay-row pay-row-accent"><span>Qoldi (80%)</span><strong id="finalRemain">—</strong></div>
+    </div>
+
+    <div class="unlock-box" id="unlockBox">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <div>
+        <div class="unlock-name">original_video.zip</div>
+        <div class="unlock-sub">To'lovdan so'ng avtomatik unlock</div>
+      </div>
+    </div>
+
+    <div class="pay-methods">
+      <button class="pay-btn" data-method="payme" data-final="1">Payme</button>
+      <button class="pay-btn" data-method="click" data-final="1">Click</button>
+      <button class="pay-btn" data-method="uzum" data-final="1">Uzum</button>
+      <button class="pay-btn" data-method="paynet" data-final="1">Paynet</button>
+    </div>
+
+    <button class="cta-btn" id="btnConfirmFinal">ZIP FAYLNI OLISH</button>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast hidden" id="toast"></div>
+
+<script src="app.js"></script>
 </body>
 </html>
