@@ -57,6 +57,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sec = $('tab-' + tab);
     if (sec) { sec.classList.remove('hidden'); sec.classList.add('active'); }
     document.querySelectorAll(`.nav-item[data-tab="${tab}"]`).forEach((n) => n.classList.add('active'));
+    if (tab === 'editors') loadEditors();
+    if (tab === 'showcase') loadShowcase();
   }
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
