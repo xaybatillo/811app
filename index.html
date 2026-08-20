@@ -84,12 +84,12 @@
       </div>
       <div class="filters" id="showcaseFilters">
         <button class="filter-btn active" data-cat="ALL">Barchasi</button>
-        <button class="filter-btn" data-cat="REELS">Reels</button>
-        <button class="filter-btn" data-cat="ADS">Ads</button>
-        <button class="filter-btn" data-cat="YOUTUBE">YouTube</button>
-        <button class="filter-btn" data-cat="CINEMATIC">Cinematic</button>
-        <button class="filter-btn" data-cat="MOTION">Motion</button>
-        <button class="filter-btn" data-cat="PODCAST">Podcast</button>
+        <button class="filter-btn" data-cat="REELS">Reels/TikTok</button>
+        <button class="filter-btn" data-cat="SMM">SMM Management</button>
+        <button class="filter-btn" data-cat="TARGET">Targetolog</button>
+        <button class="filter-btn" data-cat="MOBILOGRAF">Mobilograf</button>
+        <button class="filter-btn" data-cat="DESIGN">Dizayn/Motion</button>
+        <button class="filter-btn" data-cat="COPYWRITE">Kopirayting</button>
       </div>
       <div class="portfolio-grid" id="showcaseGrid"></div>
     </section>
@@ -98,26 +98,39 @@
     <section id="tab-order" class="tab">
       <div class="section-head">
         <h2 class="section-title">BUYURTMA BERISH</h2>
-        <p class="section-desc">30 soniyada to'liq buyurtma. Hech narsa o'tkazib yuborilmaydi.</p>
+        <p class="section-desc">SMM & Frilans xizmatlari uchun 30 soniyada to'liq topshiriq.</p>
       </div>
 
       <div class="order-form">
-        <!-- Video turi -->
+        <!-- Xizmat turi -->
         <div class="form-block">
-          <div class="form-label">Video turi</div>
+          <div class="form-label">Xizmat Yo'nalishi</div>
           <div class="type-grid" id="typeGrid">
             <button class="type-btn active" data-type="Reels / TikTok">
-              <span class="type-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
-              </span>
-              <span>Reels</span>
+              <span class="type-icon">📱</span>
+              <span>Reels/Shorts</span>
             </button>
-            <button class="type-btn" data-type="Ads / Commercial">
-              <span class="type-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
-              </span>
-              <span>Ads</span>
+            <button class="type-btn" data-type="SMM Management">
+              <span class="type-icon">📊</span>
+              <span>SMM Kompleks</span>
             </button>
+            <button class="type-btn" data-type="Targeting Ads">
+              <span class="type-icon">🎯</span>
+              <span>Targetolog</span>
+            </button>
+            <button class="type-btn" data-type="Mobilography">
+              <span class="type-icon">📸</span>
+              <span>Mobilograf</span>
+            </button>
+            <button class="type-btn" data-type="Graphic & Motion Design">
+              <span class="type-icon">🎨</span>
+              <span>Dizayn/Motion</span>
+            </button>
+            <button class="type-btn" data-type="Copywriting & Scripts">
+              <span class="type-icon">✍️</span>
+              <span>Kopirayting</span>
+            </button>
+
             <button class="type-btn" data-type="YouTube Longform">
               <span class="type-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
@@ -270,23 +283,17 @@
       <div class="earnings-card">
         <div class="earnings-row">
           <span>Ball</span>
-          <span class="earnings-val" id="editorScore">—</span>
+          <span class="earnings-val" id="editorScore">8.4 / 10</span>
         </div>
         <div class="earnings-row">
           <span>Kutilayotgan (Escrow)</span>
-          <span class="earnings-val" id="editorPending">0 so'm</span>
+          <span class="earnings-val" id="editorPending">320,000 so'm</span>
         </div>
         <div class="earnings-row">
           <span>Jami to'langan</span>
-          <span class="earnings-val" id="editorTotal">0 so'm</span>
-        </div>
-        <div class="earnings-row">
-          <span>Yechib olish mumkin</span>
-          <span class="earnings-val accent" id="editorBalance">0 so'm</span>
+          <span class="earnings-val" id="editorTotal">1,240,000 so'm</span>
         </div>
       </div>
-      <button class="cta-btn" id="btnWithdraw" style="margin-top:14px">YECHIB OLISH</button>
-      <div class="wd-history" id="wdHistory"></div>
       <div class="score-warn hidden" id="scoreWarn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         Ball 3/10 dan past — to'lov bloklanadi
@@ -422,98 +429,9 @@
   </div>
 </div>
 
-<!-- ═══ MODAL: ISH QO'SHISH ═══ -->
-<div class="modal-backdrop hidden" id="workModal">
-  <div class="modal">
-    <div class="modal-drag"></div>
-    <button class="modal-close" id="btnWorkClose">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <h2 class="modal-title">ISH QO'SHISH</h2>
-    <p class="modal-sub">Portfolio'ga yangi video qo'shing.</p>
-
-    <div class="form-block">
-      <div class="form-label">Sarlavha</div>
-      <input type="text" id="workTitle" class="text-input" placeholder="Masalan: Extreme Reels" maxlength="60">
-    </div>
-
-    <div class="form-block">
-      <div class="form-label">Kategoriya</div>
-      <div class="tag-wrap" id="workCatWrap">
-        <span class="tag" data-cat="REELS">Reels</span>
-        <span class="tag" data-cat="ADS">Ads</span>
-        <span class="tag" data-cat="YOUTUBE">YouTube</span>
-        <span class="tag" data-cat="CINEMATIC">Cinematic</span>
-        <span class="tag" data-cat="MOTION">Motion</span>
-        <span class="tag" data-cat="PODCAST">Podcast</span>
-      </div>
-    </div>
-
-    <div class="form-block">
-      <div class="form-label">Narx (so'm, ixtiyoriy)</div>
-      <input type="number" id="workPrice" class="text-input" placeholder="250000" min="0" step="1000">
-    </div>
-
-    <div class="form-block">
-      <div class="form-label">Video manbasi</div>
-      <div class="source-tabs">
-        <button class="source-tab active" data-src="youtube">YouTube link</button>
-        <button class="source-tab" data-src="telegram">Botga yuborilgan video</button>
-      </div>
-      <div id="srcYoutube">
-        <input type="url" id="workYoutube" class="text-input" placeholder="https://youtu.be/...">
-      </div>
-      <div id="srcTelegram" class="hidden">
-        <div class="upload-status" id="uploadStatus">Tekshirilmoqda...</div>
-        <button class="outline-btn" id="btnCheckUpload" style="margin-top:8px">Qayta tekshirish</button>
-      </div>
-    </div>
-
-    <button class="cta-btn" id="btnSaveWork">SAQLASH</button>
-  </div>
-</div>
-
-<!-- ═══ MODAL: YECHIB OLISH ═══ -->
-<div class="modal-backdrop hidden" id="wdModal">
-  <div class="modal">
-    <div class="modal-drag"></div>
-    <button class="modal-close" id="btnWdClose">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <h2 class="modal-title">YECHIB OLISH</h2>
-    <p class="modal-sub">Mavjud balans: <strong id="wdBalance">0 so'm</strong></p>
-
-    <div class="form-block">
-      <div class="form-label">Summa (so'm)</div>
-      <input type="number" id="wdAmount" class="text-input" placeholder="100000" min="1000" step="1000">
-    </div>
-    <div class="form-block">
-      <div class="form-label">Karta raqami</div>
-      <input type="text" id="wdCard" class="text-input" placeholder="8600 0000 0000 0000" inputmode="numeric" maxlength="19">
-    </div>
-
-    <button class="cta-btn" id="btnSendWd">SO'ROV YUBORISH</button>
-  </div>
-</div>
-
-<!-- ═══ MODAL: VIDEO PLAYER ═══ -->
-<div class="modal-backdrop hidden" id="playerModal">
-  <div class="modal player-modal">
-    <button class="modal-close" id="btnPlayerClose">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <div class="player-wrap" id="playerWrap"></div>
-    <div class="player-meta">
-      <div class="player-title" id="playerTitle"></div>
-      <div class="player-sub" id="playerSub"></div>
-    </div>
-  </div>
-</div>
-
 <!-- ═══ TOAST ═══ -->
 <div class="toast hidden" id="toast"></div>
 
-<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
