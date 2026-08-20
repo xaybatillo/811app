@@ -1,548 +1,873 @@
+/* ============================================================
+   811 SOS STUDIO — Mini App Logic
+   To'lov flow · Ball tizimi · Feedback limit · AI Moderation
+   ============================================================ */
+
 document.addEventListener('DOMContentLoaded', () => {
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
 
-  const API = (window.API_BASE || '').replace(/\/$/, '');
-  const initData = tg ? tg.initData : '';
-
-  const $ = (id) => document.getElementById(id);
-  const fmt = (n) => (Number(n) || 0).toLocaleString('en-US').replace(/,/g, ',') + " so'm";
-
-  async function api(path, opts = {}) {
-    const res = await fetch(API + path, {
-      ...opts,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Telegram-Init-Data': initData,
-        ...(opts.headers || {}),
-      },
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok) throw new Error((data && data.error) || 'Server xatosi');
-    return data;
+  /* ── Telegram SDK ─────────────────────────────────────── */
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor)     tg.setHeaderColor('#050505');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#050505');
   }
 
-  function showToast(msg) {
-    const toast = $('toast');
-    toast.innerText = msg;
-    toast.classList.remove('hidden');
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toast.classList.add('hidden'), 3200);
-  }
+  /* ── Portfolio data ───────────────────────────────────── */
+  // Gradient thumbs — tashqi server kerak emas
+  const BG = [
+    '#1a0a0a', '#100808', '#0f0a0a',
+    '#0d0808', '#120909', '#0e0909',
+  ];
 
-  const openModal = (id) => $(id).classList.remove('hidden');
-  const closeModal = (id) => $(id).classList.add('hidden');
+  const PORTFOLIO = [
+    {
+      id:1, editorId:'Editor #247', cat:'REELS', level:'Senior',
+      price:'150,000 – 300,000', minPrice:150000, maxPrice:300000,
+      bg: BG[0], tags:['Fast Pacing','Subtitles','Transitions'],
+      scores:{ speed:96, quality:98, reels:99, motion:88 }, rating:8.7
+    },
+    {
+      id:2, editorId:'Editor #109', cat:'ADS', level:'Senior',
+      price:'300,000 – 600,000', minPrice:300000, maxPrice:600000,
+      bg: BG[1], tags:['Cinematic Grade','Sound Design','Color'],
+      scores:{ speed:90, quality:97, reels:85, motion:94 }, rating:9.1
+    },
+    {
+      id:3, editorId:'Editor #312', cat:'MOTION', level:'Middle',
+      price:'200,000 – 450,000', minPrice:200000, maxPrice:450000,
+      bg: BG[2], tags:['3D Elements','Glitch FX','Typography'],
+      scores:{ speed:92, quality:94, reels:88, motion:99 }, rating:7.8
+    },
+    {
+      id:4, editorId:'Editor #805', cat:'YOUTUBE', level:'Middle',
+      price:'250,000 – 500,000', minPrice:250000, maxPrice:500000,
+      bg: BG[3], tags:['Storytelling','Sound Design','Subs'],
+      scores:{ speed:89, quality:93, reels:82, motion:85 }, rating:8.2
+    },
+    {
+      id:5, editorId:'Editor #119', cat:'CINEMATIC', level:'Senior',
+      price:'400,000 – 800,000', minPrice:400000, maxPrice:800000,
+      bg: BG[4], tags:['Color Grading','Film Grain','Slow-Mo'],
+      scores:{ speed:88, quality:99, reels:90, motion:91 }, rating:9.4
+    },
+    {
+      id:6, editorId:'Editor #550', cat:'PODCAST', level:'Junior',
+      price:'180,000 – 350,000', minPrice:180000, maxPrice:350000,
+      bg: BG[5], tags:['Multi-cam','Audio Clean','Subtitles'],
+      scores:{ speed:95, quality:88, reels:84, motion:78 }, rating:6.9
+    },
+  ];
 
-  // ═══ ROLE SWITCH ═══
-  let role = 'client';
-  document.querySelectorAll('.role-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.role-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      role = btn.dataset.role;
-      $('clientNav').classList.toggle('hidden', role !== 'client');
-      $('editorNav').classList.toggle('hidden', role !== 'editor');
-      switchTab(role === 'client' ? 'showcase' : 'eportfolio');
-      if (role === 'editor') {
-        api('/api/me/editor', { method: 'POST' }).catch(() => {});
-        loadEditorData();
-      }
-    });
-  });
-
-  // ═══ TABS ═══
-  function switchTab(tab) {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
-    const sec = $('tab-' + tab);
-    if (sec) { sec.classList.remove('hidden'); sec.classList.add('active'); }
-    document.querySelectorAll(`.nav-item[data-tab="${tab}"]`).forEach((n) => n.classList.add('active'));
-    if (tab === 'editors') loadEditors();
-    if (tab === 'showcase') loadShowcase();
-  }
-  document.querySelectorAll('.nav-item').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-  });
-
-  // ═══ SHOWCASE ═══
-  let showcaseItems = [];
-  let activeCat = 'ALL';
-
-  function ytThumb(id) { return `https://img.youtube.com/vi/${id}/hqdefault.jpg`; }
-
-  function cardHTML(item, mine = false) {
-    const isYt = item.video_type === 'youtube';
-    const media = isYt
-      ? `<img class="card-thumb" src="${ytThumb(item.youtube_id)}" alt="" loading="lazy">`
-      : `<div class="card-thumb card-thumb-video"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`;
-    const badge = isYt ? '<span class="card-badge yt">YouTube</span>' : `<span class="card-badge">${item.category}</span>`;
-    const del = mine ? `<button class="card-del" data-del="${item.id}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : '';
-    return `
-      <div class="video-card ${isYt ? 'yt-card' : ''}" data-play="${item.id}">
-        ${media}${badge}${del}
-        <div class="card-play"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
-        <div class="card-overlay">
-          <h4>${escapeHtml(item.title)}</h4>
-          <p>Editor ${item.editor}${item.price ? ' • ' + fmt(item.price) : ''}</p>
-        </div>
-      </div>`;
-  }
-
-  function escapeHtml(s) {
-    return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-
-  function renderShowcase() {
-    const grid = $('showcaseGrid');
-    const items = activeCat === 'ALL' ? showcaseItems : showcaseItems.filter((i) => i.category === activeCat);
-    if (!items.length) {
-      grid.innerHTML = `<div class="empty-state grid-span"><p>Hozircha bu bo'limda ish yo'q</p></div>`;
-      return;
-    }
-    grid.innerHTML = items.map((i) => cardHTML(i)).join('');
-  }
-
-  async function loadShowcase() {
-    try {
-      showcaseItems = await api('/api/showcase');
-    } catch {
-      showcaseItems = [];
-    }
-    renderShowcase();
-    renderDna();
-  }
-
-  document.querySelectorAll('#showcaseFilters .filter-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#showcaseFilters .filter-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeCat = btn.dataset.cat;
-      renderShowcase();
-    });
-  });
-
-  // ═══ VIDEO PLAYER ═══
-  document.addEventListener('click', (e) => {
-    const delBtn = e.target.closest('[data-del]');
-    if (delBtn) {
-      e.stopPropagation();
-      deleteWork(Number(delBtn.dataset.del));
-      return;
-    }
-    const card = e.target.closest('[data-play]');
-    if (!card) return;
-    const id = Number(card.dataset.play);
-    const item = showcaseItems.find((i) => i.id === id) || myWorks.find((i) => i.id === id);
-    if (!item) return;
-    openPlayer(item);
-  });
-
-  function openPlayer(item) {
-    const wrap = $('playerWrap');
-    if (item.video_type === 'youtube') {
-      wrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${item.youtube_id}?autoplay=1&playsinline=1" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-    } else {
-      wrap.innerHTML = `<video src="${API}${item.video_url}" controls autoplay playsinline></video>`;
-    }
-    $('playerTitle').innerText = item.title;
-    $('playerSub').innerText = `Editor ${item.editor} • ${item.category}${item.price ? ' • ' + fmt(item.price) : ''}`;
-    openModal('playerModal');
-  }
-  $('btnPlayerClose').addEventListener('click', () => {
-    $('playerWrap').innerHTML = '';
-    closeModal('playerModal');
-  });
-
-  // ═══ ORDER FORM ═══
-  let orderType = 'Reels / TikTok';
-  let budget = 250000;
-  const styleTags = new Set();
-
-  document.querySelectorAll('#typeGrid .type-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#typeGrid .type-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      orderType = btn.dataset.type;
-    });
-  });
-
-  const deadlineInput = $('deadlineInput');
-  function updateRisk() {
-    const h = Number(deadlineInput.value) || 24;
-    let color = '#2ecc71', label = 'SAFE DEADLINE', w = 25;
-    if (h < 12) { color = '#ff2a4b'; label = 'EXTREME RISK — SOS 811'; w = 95; }
-    else if (h < 24) { color = '#f39c12'; label = 'TIGHT DEADLINE'; w = 60; }
-    $('riskFill').style.width = w + '%';
-    $('riskFill').style.background = color;
-    $('riskLabel').innerText = label;
-    $('riskLabel').style.color = color;
-  }
-  deadlineInput.addEventListener('input', updateRisk);
-
-  document.querySelectorAll('#styleTagWrap .tag').forEach((t) => {
-    t.addEventListener('click', () => {
-      t.classList.toggle('active');
-      const tag = t.dataset.tag;
-      styleTags.has(tag) ? styleTags.delete(tag) : styleTags.add(tag);
-    });
-  });
-
-  const budgetSlider = $('budgetSlider');
-  function updateBudget(v) {
-    budget = Number(v);
-    budgetSlider.value = budget;
-    $('budgetDisplay').innerText = fmt(budget);
-  }
-  budgetSlider.addEventListener('input', () => updateBudget(budgetSlider.value));
-  document.querySelectorAll('#budgetPresets .preset').forEach((p) => {
-    p.addEventListener('click', () => updateBudget(p.dataset.val));
-  });
-
-  // ═══ ORDER + PAYMENT ═══
-  let currentOrder = null;
-  let payMethod = null;
-
-  $('btnCreateOrder').addEventListener('click', async () => {
-    try {
-      currentOrder = await api('/api/orders', {
-        method: 'POST',
-        body: JSON.stringify({
-          video_type: orderType,
-          deadline_hours: Number(deadlineInput.value) || 24,
-          tags: [...styleTags],
-          budget,
-        }),
-      });
-      $('psSumType').innerText = orderType;
-      $('psSumDeadline').innerText = (deadlineInput.value || 24) + ' soat';
-      $('psSumEditor').innerText = 'Avto tanlanadi';
-      $('psSumTotal').innerText = fmt(budget);
-      $('psSumDeposit').innerText = fmt(Math.round(budget * 0.2));
-      payMethod = null;
-      document.querySelectorAll('#payModal .pay-btn').forEach((b) => b.classList.remove('active'));
-      openModal('payModal');
-    } catch (e) {
-      showToast(e.message);
-    }
-  });
-
-  document.querySelectorAll('#payModal .pay-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#payModal .pay-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      payMethod = btn.dataset.method;
-    });
-  });
-
-  $('btnConfirmPay').addEventListener('click', async () => {
-    if (!currentOrder) return;
-    if (!payMethod) { showToast("To'lov usulini tanlang"); return; }
-    try {
-      const r = await api(`/api/orders/${currentOrder.id}/pay`, {
-        method: 'POST',
-        body: JSON.stringify({ method: payMethod, kind: 'deposit' }),
-      });
-      closeModal('payModal');
-      if (r.checkout_url) {
-        if (tg) tg.openLink(r.checkout_url); else window.open(r.checkout_url, '_blank');
-        showToast("To'lov sahifasi ochildi");
-      } else {
-        showToast("Buyurtma qabul qilindi! To'lov bo'yicha admin siz bilan bog'lanadi.");
-      }
-      loadMyOrders();
-      switchTab('myorders');
-    } catch (e) {
-      showToast(e.message);
-    }
-  });
-
-  $('btnPayClose').addEventListener('click', () => closeModal('payModal'));
-
-  // ═══ MY ORDERS (mijoz) ═══
-  const STATUS_UZ = {
-    new: "Yangi — to'lov kutilmoqda",
-    deposit_paid: 'Avans to\'landi — ishda',
-    in_progress: 'Ishda',
-    demo: 'Demo tayyor',
-    completed: 'Yakunlandi',
-    cancelled: 'Bekor qilindi',
+  /* ── To'lov URL lari ──────────────────────────────────── */
+  // O'zingizning karta/merchant raqamingizni shu yerga yozing
+  const PAY_LINKS = {
+    payme:  'https://payme.uz/payform/?amount=AMOUNT',
+    click:  'https://my.click.uz/services/pay?service_id=0&merchant_id=0&amount=AMOUNT',
+    uzum:   'https://uzumbank.uz/pay?amount=AMOUNT',
+    paynet: 'https://paynet.uz/pay?amount=AMOUNT',
   };
 
-  async function loadMyOrders() {
-    let orders = [];
-    try { orders = await api('/api/my/orders'); } catch {}
-    const empty = $('myOrdersEmpty');
-    const list = $('myOrdersList');
-    if (!orders.length) {
-      empty.classList.remove('hidden');
-      list.classList.add('hidden');
-      return;
+  /* ── AI Moderation patterns ───────────────────────────── */
+  const MOD = [
+    { re:/(\+?\d[\s\-()\u2013]{0,3}){9,13}\d/g,              msg:'Telefon raqam' },
+    { re:/@[a-zA-Z0-9_]{3,}/g,                               msg:'Username' },
+    { re:/t\.me\/[a-zA-Z0-9_]+/gi,                           msg:'Telegram link' },
+    { re:/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g,    msg:'Karta raqami' },
+    { re:/instagram\.com|facebook\.com|vk\.com|tiktok\.com/gi,msg:'Ijtimoiy tarmoq' },
+    { re:/whatsapp|telegramga|tgga\s|telegram[da]/gi,         msg:'Messenjer' },
+    { re:/(murojaat|aloqa qiling|call me|dm me)/gi,           msg:'Tashqi aloqa' },
+  ];
+
+  function moderate(text) {
+    const v = [];
+    for (const p of MOD) {
+      p.re.lastIndex = 0;
+      if (p.re.test(text)) v.push(p.msg);
     }
-    empty.classList.add('hidden');
-    list.classList.remove('hidden');
-    list.innerHTML = orders.map((o) => `
-      <div class="order-card">
-        <div class="order-top">
-          <span class="order-id">#${o.id}</span>
-          <span class="order-status s-${o.status}">${STATUS_UZ[o.status] || o.status}</span>
-        </div>
-        <div class="order-type">${escapeHtml(o.video_type)}</div>
-        <div class="order-meta">${o.deadline_hours} soat • ${fmt(o.budget)} • to'langan: ${fmt(o.paid_amount)}</div>
-      </div>
-    `).join('');
-  }
-  $('btnGoOrder').addEventListener('click', () => switchTab('order'));
-
-  // ═══ EDITORS (mijoz) ═══
-  async function loadEditors() {
-    let editors = [];
-    try { editors = await api('/api/editors'); } catch {}
-    const list = $('editorsList');
-    if (!editors.length) {
-      list.innerHTML = `<div class="empty-state"><p>Hozircha montajchilar yo'q</p></div>`;
-      return;
-    }
-    list.innerHTML = editors.map((e) => `
-      <div class="editor-card">
-        <div class="editor-avatar">${escapeHtml(e.name.replace('Editor #', ''))}</div>
-        <div class="editor-info">
-          <div class="editor-name">${escapeHtml(e.name)}</div>
-          <div class="editor-meta">${e.works} ta ish • ${e.jobs_done} ta buyurtma bajarilgan</div>
-        </div>
-        <div class="editor-rating ${e.rating == null ? 'new' : ''}">
-          ${e.rating == null ? 'Yangi' : `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ${e.rating.toFixed(1)}`}
-        </div>
-      </div>
-    `).join('');
+    return { clean: v.length === 0, violations: v };
   }
 
-  // ═══ STYLE DNA (showcase asosida) ═══
-  const dnaSel = new Set();
-  function renderDna() {
-    const grid = $('dnaGrid');
-    if (!showcaseItems.length) {
-      grid.innerHTML = `<div class="empty-state grid-span"><p>Namunalar showcase to'lgach chiqadi</p></div>`;
-      return;
-    }
-    grid.innerHTML = showcaseItems.slice(0, 9).map((i) => `
-      <div class="dna-item ${dnaSel.has(i.id) ? 'sel' : ''}" data-dna="${i.id}">
-        ${i.video_type === 'youtube' ? `<img src="${ytThumb(i.youtube_id)}" alt="">` : `<div class="dna-ph">${i.category}</div>`}
-      </div>
-    `).join('');
-    grid.querySelectorAll('[data-dna]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const id = Number(el.dataset.dna);
-        if (dnaSel.has(id)) dnaSel.delete(id);
-        else if (dnaSel.size < 3) dnaSel.add(id);
-        $('dnaCounter').innerText = `${dnaSel.size} / 3 tanlangan`;
-        renderDna();
-        if (dnaSel.size === 3) showDnaResult();
-        else $('dnaResult').classList.add('hidden');
-      });
-    });
-  }
-  function showDnaResult() {
-    const chosen = showcaseItems.filter((i) => dnaSel.has(i.id));
-    const cats = [...new Set(chosen.map((c) => c.category))];
-    $('dnaTags').innerHTML = cats.map((c) => `<span class="tag active">${c}</span>`).join('');
-    $('dnaMatchName').innerText = `Editor ${chosen[0].editor}`;
-    $('dnaResult').classList.remove('hidden');
-  }
-  $('btnDnaReset').addEventListener('click', () => {
-    dnaSel.clear();
-    $('dnaCounter').innerText = '0 / 3 tanlangan';
-    $('dnaResult').classList.add('hidden');
-    renderDna();
-  });
-  $('btnDnaOrder').addEventListener('click', () => switchTab('order'));
+  /* ── Local orders store ───────────────────────────────── */
+  let orders = [];
+  try { orders = JSON.parse(localStorage.getItem('sos_orders') || '[]'); } catch(e) {}
 
-  // ═══ EDITOR: PORTFOLIO ═══
-  let myWorks = [];
-  async function loadMyPortfolio() {
-    try { myWorks = await api('/api/my/portfolio'); } catch { myWorks = []; }
-    const grid = $('editorPortfolioGrid');
-    grid.innerHTML = myWorks.length
-      ? myWorks.map((w) => cardHTML(w, true)).join('')
-      : `<div class="empty-state grid-span"><p>Portfolio bo'sh. Birinchi ishingizni qo'shing!</p></div>`;
+  function saveOrders() {
+    try { localStorage.setItem('sos_orders', JSON.stringify(orders)); } catch(e) {}
   }
 
-  async function deleteWork(id) {
-    try {
-      await api(`/api/portfolio/${id}`, { method: 'DELETE' });
-      showToast("O'chirildi");
-      loadMyPortfolio();
-      loadShowcase();
-    } catch (e) { showToast(e.message); }
+  function addOrder(data) {
+    const o = {
+      id: 'ORD-' + Date.now(),
+      ...data,
+      status: 'pending',
+      feedbackUsed: 0,
+      depositPaid: false,
+      finalPaid: false,
+      createdAt: new Date().toISOString(),
+    };
+    orders.unshift(o);
+    saveOrders();
+    return o;
   }
 
-  // Ish qo'shish modali
-  let workCat = null;
-  let workSrc = 'youtube';
+  /* ── State ────────────────────────────────────────────── */
+  let currentRole     = 'client';
+  let showcaseCat     = 'ALL';
+  let dnaSelected     = [];
+  let activeOrder     = null;   // checkout ga ketayotgan order data
+  let activeOrderId   = null;   // demo/final modal uchun
+  let selectedMethod  = null;   // to'lov usuli
+  let selectedFinalMethod = null;
+  let budgetVal       = 250000;
 
-  $('btnAddWork').addEventListener('click', () => {
-    $('workTitle').value = '';
-    $('workPrice').value = '';
-    $('workYoutube').value = '';
-    workCat = null;
-    document.querySelectorAll('#workCatWrap .tag').forEach((t) => t.classList.remove('active'));
-    openModal('workModal');
-  });
-  $('btnWorkClose').addEventListener('click', () => closeModal('workModal'));
+  /* ── DOM shortcuts ────────────────────────────────────── */
+  const gel  = id  => document.getElementById(id);
+  const qsa  = sel => document.querySelectorAll(sel);
 
-  document.querySelectorAll('#workCatWrap .tag').forEach((t) => {
-    t.addEventListener('click', () => {
-      document.querySelectorAll('#workCatWrap .tag').forEach((x) => x.classList.remove('active'));
-      t.classList.add('active');
-      workCat = t.dataset.cat;
-    });
-  });
-
-  document.querySelectorAll('.source-tab').forEach((btn) => {
+  /* ══════════════════════════════════════════════════════
+     ROLE SWITCHER
+  ══════════════════════════════════════════════════════ */
+  qsa('.role-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.source-tab').forEach((b) => b.classList.remove('active'));
+      currentRole = btn.dataset.role;
+      qsa('.role-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      workSrc = btn.dataset.src;
-      $('srcYoutube').classList.toggle('hidden', workSrc !== 'youtube');
-      $('srcTelegram').classList.toggle('hidden', workSrc !== 'telegram');
-      if (workSrc === 'telegram') checkUpload();
+
+      if (currentRole === 'client') {
+        gel('clientNav').classList.remove('hidden');
+        gel('editorNav').classList.add('hidden');
+        switchTab('showcase', 'client');
+      } else {
+        gel('clientNav').classList.add('hidden');
+        gel('editorNav').classList.remove('hidden');
+        switchTab('eportfolio', 'editor');
+      }
     });
   });
 
-  async function checkUpload() {
-    const el = $('uploadStatus');
-    el.innerText = 'Tekshirilmoqda...';
-    try {
-      const up = await api('/api/my/uploads/latest');
-      el.innerText = up
-        ? `Video topildi (${new Date(up.created_at + 'Z').toLocaleString()}). Saqlash mumkin.`
-        : "Video topilmadi. Botga video yuboring, so'ng \"Qayta tekshirish\" bosing.";
-      el.classList.toggle('ok', Boolean(up));
-    } catch (e) {
-      el.innerText = e.message;
-    }
-  }
-  $('btnCheckUpload').addEventListener('click', checkUpload);
+  /* ══════════════════════════════════════════════════════
+     NAVIGATION
+  ══════════════════════════════════════════════════════ */
+  function switchTab(tabId, role) {
+    const nav = role === 'client' ? '#clientNav' : '#editorNav';
+    qsa(nav + ' .nav-item').forEach(b => b.classList.remove('active'));
+    const btn = document.querySelector(`${nav} [data-tab="${tabId}"]`);
+    if (btn) btn.classList.add('active');
 
-  $('btnSaveWork').addEventListener('click', async () => {
-    const title = $('workTitle').value.trim();
-    if (!title) { showToast('Sarlavha kiriting'); return; }
-    if (!workCat) { showToast('Kategoriya tanlang'); return; }
-    const body = { title, category: workCat, price: Number($('workPrice').value) || null };
-    if (workSrc === 'youtube') {
-      body.youtube_url = $('workYoutube').value.trim();
-      if (!body.youtube_url) { showToast('YouTube link kiriting'); return; }
-    } else {
-      body.use_last_upload = true;
+    qsa('.tab').forEach(t => {
+      t.classList.remove('active');
+      if (!t.id.startsWith('tab-e') && role === 'editor') t.classList.add('hidden');
+      if (!t.id.startsWith('tab-') && role === 'client') t.classList.add('hidden');
+    });
+
+    const target = gel('tab-' + tabId);
+    if (target) {
+      target.classList.remove('hidden');
+      target.classList.add('active');
     }
-    try {
-      await api('/api/portfolio', { method: 'POST', body: JSON.stringify(body) });
-      closeModal('workModal');
-      showToast("Ish qo'shildi — showcase'da ko'rinadi!");
-      loadMyPortfolio();
-      loadShowcase();
-    } catch (e) { showToast(e.message); }
+
+    if (tabId === 'myorders') renderMyOrders();
+    if (tabId === 'eorders') renderEditorOrders();
+  }
+
+  qsa('#clientNav .nav-item').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab, 'client'));
   });
 
-  // ═══ EDITOR: BUYURTMALAR ═══
-  async function loadEditorOrders() {
-    let orders = [];
-    try { orders = await api('/api/editor/orders'); } catch {}
-    const list = $('editorOrdersList');
-    list.innerHTML = orders.length
-      ? orders.map((o) => `
-        <div class="order-card">
-          <div class="order-top">
-            <span class="order-id">#${o.id}</span>
-            <span class="order-status s-${o.status}">${STATUS_UZ[o.status] || o.status}</span>
+  qsa('#editorNav .nav-item').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab, 'editor'));
+  });
+
+  gel('btnGoOrder').addEventListener('click', () => switchTab('order', 'client'));
+
+  /* ══════════════════════════════════════════════════════
+     SHOWCASE
+  ══════════════════════════════════════════════════════ */
+  function renderShowcase() {
+    const grid = gel('showcaseGrid');
+    grid.innerHTML = '';
+    const list = showcaseCat === 'ALL'
+      ? PORTFOLIO
+      : PORTFOLIO.filter(v => v.cat === showcaseCat);
+
+    list.forEach(v => {
+      const card = document.createElement('div');
+      card.className = 'port-card';
+
+      // Rating rangi
+      const ratingColor = v.rating >= 8 ? '#22c55e' : v.rating >= 5 ? '#f59e0b' : '#f87171';
+
+      card.innerHTML = `
+        <div class="port-thumb" style="background:${v.bg}">
+          <div class="port-thumb-inner">
+            <div class="port-play">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
           </div>
-          <div class="order-type">${escapeHtml(o.video_type)}</div>
-          <div class="order-meta">${o.deadline_hours} soat • ${fmt(o.budget)}</div>
         </div>
-      `).join('')
-      : `<div class="empty-state"><p>Hozircha sizga biriktirilgan buyurtma yo'q</p></div>`;
+        <div class="port-body">
+          <span class="port-cat">${v.cat}</span>
+          <div class="port-editor">${v.editorId}</div>
+          <div class="port-price">${v.price} so'm</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-top:4px">
+            <span style="font-size:10px;font-weight:800;color:${ratingColor}">${v.rating}/10</span>
+            <span style="font-size:9px;color:var(--gray-2)">${v.level}</span>
+          </div>
+          <div class="port-tags">${v.tags.map(t => `<span class="port-tag">${t}</span>`).join('')}</div>
+        </div>`;
+
+      card.addEventListener('click', () => openPayModal({
+        editorId: v.editorId,
+        level:    v.level,
+        type:     v.cat,
+        price:    v.minPrice,
+        deadline: '24 soat',
+      }));
+
+      grid.appendChild(card);
+    });
   }
 
-  // ═══ EDITOR: DAROMAD ═══
-  let earnings = { pending: 0, total_paid: 0, balance: 0, rating: null };
-  async function loadEarnings() {
-    try { earnings = await api('/api/my/earnings'); } catch {}
-    $('editorScore').innerText = earnings.rating == null ? 'Yangi' : `${earnings.rating.toFixed(1)} / 10`;
-    $('editorPending').innerText = fmt(earnings.pending);
-    $('editorTotal').innerText = fmt(earnings.total_paid);
-    $('editorBalance').innerText = fmt(earnings.balance);
-    $('scoreWarn').classList.toggle('hidden', !(earnings.rating != null && earnings.rating < 3));
-    $('btnWithdraw').disabled = !(earnings.balance > 0);
-    loadWithdrawals();
-  }
-
-  const WD_UZ = { pending: 'Kutilmoqda', paid: "To'landi", rejected: 'Rad etildi' };
-  async function loadWithdrawals() {
-    let wds = [];
-    try { wds = await api('/api/my/withdrawals'); } catch {}
-    $('wdHistory').innerHTML = wds.length
-      ? `<div class="wd-title">Yechib olish tarixi</div>` + wds.map((w) => `
-        <div class="wd-row">
-          <span>${fmt(w.amount)}</span>
-          <span class="wd-status wd-${w.status}">${WD_UZ[w.status] || w.status}</span>
-        </div>
-      `).join('')
-      : '';
-  }
-
-  $('btnWithdraw').addEventListener('click', () => {
-    $('wdBalance').innerText = fmt(earnings.balance);
-    $('wdAmount').value = '';
-    $('wdCard').value = '';
-    openModal('wdModal');
-  });
-  $('btnWdClose').addEventListener('click', () => closeModal('wdModal'));
-
-  $('wdCard').addEventListener('input', (e) => {
-    const d = e.target.value.replace(/\D/g, '').slice(0, 16);
-    e.target.value = d.replace(/(\d{4})(?=\d)/g, '$1 ');
+  gel('showcaseFilters').addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    qsa('#showcaseFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    showcaseCat = btn.dataset.cat;
+    renderShowcase();
   });
 
-  $('btnSendWd').addEventListener('click', async () => {
-    try {
-      await api('/api/withdrawals', {
-        method: 'POST',
-        body: JSON.stringify({
-          amount: Number($('wdAmount').value),
-          card_number: $('wdCard').value.replace(/\s/g, ''),
-        }),
-      });
-      closeModal('wdModal');
-      showToast("So'rov yuborildi — admin ko'rib chiqadi");
-      loadEarnings();
-    } catch (e) { showToast(e.message); }
+  /* ══════════════════════════════════════════════════════
+     ORDER FORM — Type, Deadline, Tags, Budget
+  ══════════════════════════════════════════════════════ */
+
+  // Video turi
+  qsa('#typeGrid .type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      qsa('#typeGrid .type-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
   });
 
-  // ═══ DEMO / FINAL modallar (mavjud oqim) ═══
-  $('btnDemoClose').addEventListener('click', () => closeModal('demoModal'));
-  $('btnFinalClose').addEventListener('click', () => closeModal('finalModal'));
-  $('btnFeedback').addEventListener('click', () => $('feedbackArea').classList.remove('hidden'));
-  $('btnSendFeedback').addEventListener('click', () => {
-    const text = $('feedbackText').value;
-    const personal = /(\+998|\b9[0-9]\d{7}\b|@[a-zA-Z0-9_]{4,}|t\.me|instagram\.com)/i.test(text);
-    $('feedbackError').classList.toggle('hidden', !personal);
-    if (!personal) {
-      showToast('Feedback yuborildi');
-      $('feedbackArea').classList.add('hidden');
-      closeModal('demoModal');
+  // Deadline risk meter
+  const deadlineInput = gel('deadlineInput');
+  const riskFill      = gel('riskFill');
+  const riskLabel     = gel('riskLabel');
+
+  function updateRisk() {
+    const h = parseInt(deadlineInput.value) || 1;
+    if (h <= 3) {
+      riskFill.style.cssText  = 'width:100%;background:#f87171';
+      riskLabel.style.color   = '#f87171';
+      riskLabel.textContent   = 'EXTREME — SOS 811 PRIORITY';
+    } else if (h <= 12) {
+      riskFill.style.cssText  = 'width:60%;background:#f59e0b';
+      riskLabel.style.color   = '#f59e0b';
+      riskLabel.textContent   = 'TIGHT DEADLINE';
+    } else {
+      riskFill.style.cssText  = 'width:25%;background:#22c55e';
+      riskLabel.style.color   = '#22c55e';
+      riskLabel.textContent   = 'SAFE DEADLINE';
     }
-  });
-  $('btnApprove').addEventListener('click', () => closeModal('demoModal'));
+  }
+  deadlineInput.addEventListener('input', updateRisk);
+  updateRisk();
 
-  function loadEditorData() {
-    loadMyPortfolio();
-    loadEditorOrders();
-    loadEarnings();
+  // Style tags
+  qsa('#styleTagWrap .tag').forEach(t => {
+    t.addEventListener('click', () => t.classList.toggle('active'));
+  });
+
+  // Budget slider + presets
+  const budgetSlider  = gel('budgetSlider');
+  const budgetDisplay = gel('budgetDisplay');
+  const budgetPresets = gel('budgetPresets');
+
+  function setBudget(val) {
+    budgetVal = Number(val);
+    budgetSlider.value      = budgetVal;
+    budgetDisplay.textContent = budgetVal.toLocaleString('uz-UZ') + " so'm";
+    qsa('#budgetPresets .preset').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.val) === budgetVal);
+    });
   }
 
-  // ═══ INIT ═══
-  updateRisk();
-  updateBudget(budget);
-  loadShowcase();
-  loadEditors();
-  loadMyOrders();
+  budgetSlider.addEventListener('input', () => setBudget(budgetSlider.value));
+  budgetPresets.addEventListener('click', e => {
+    const btn = e.target.closest('.preset');
+    if (btn) setBudget(btn.dataset.val);
+  });
+  setBudget(250000);
+
+  // Buyurtma berish
+  gel('btnCreateOrder').addEventListener('click', () => {
+    const type     = document.querySelector('#typeGrid .type-btn.active')?.dataset.type || 'Reels / TikTok';
+    const hours    = parseInt(deadlineInput.value) || 24;
+    const riskText = hours <= 3 ? 'EXTREME' : hours <= 12 ? 'TIGHT' : 'SAFE';
+    const tags     = [...qsa('#styleTagWrap .tag.active')].map(t => t.dataset.tag);
+
+    // Smart match: narxga mos editor
+    const catMap = {
+      'Reels / TikTok': 'REELS', 'Ads / Commercial': 'ADS',
+      'YouTube Longform': 'YOUTUBE', 'Motion Graphics': 'MOTION',
+      'Cinematic': 'CINEMATIC', 'Podcast': 'PODCAST',
+    };
+    const targetCat = catMap[type] || 'REELS';
+    const matched = PORTFOLIO.find(v => v.cat === targetCat && v.minPrice <= budgetVal)
+                 || PORTFOLIO.find(v => v.minPrice <= budgetVal)
+                 || PORTFOLIO[0];
+
+    openPayModal({
+      editorId: matched.editorId,
+      level:    matched.level,
+      type,
+      price:    budgetVal,
+      deadline: `${hours} soat (${riskText})`,
+      tags,
+    });
+  });
+
+  /* ══════════════════════════════════════════════════════
+     STYLE DNA
+  ══════════════════════════════════════════════════════ */
+  function renderDnaGrid() {
+    const grid = gel('dnaGrid');
+    grid.innerHTML = '';
+    PORTFOLIO.forEach(v => {
+      const item = document.createElement('div');
+      item.className = 'dna-item' + (dnaSelected.includes(v.id) ? ' selected' : '');
+      item.innerHTML = `
+        <div class="dna-item-inner" style="background:${v.bg}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+        <div class="dna-check">✓</div>
+        <div class="dna-cat">${v.cat}</div>`;
+
+      item.addEventListener('click', () => {
+        if (dnaSelected.includes(v.id)) {
+          dnaSelected = dnaSelected.filter(id => id !== v.id);
+        } else if (dnaSelected.length < 3) {
+          dnaSelected.push(v.id);
+        } else {
+          showToast('Maksimal 3 ta', 'err'); return;
+        }
+        updateDna();
+      });
+
+      grid.appendChild(item);
+    });
+  }
+
+  function updateDna() {
+    gel('dnaCounter').textContent = dnaSelected.length + ' / 3 tanlangan';
+    renderDnaGrid();
+
+    if (dnaSelected.length < 3) {
+      gel('dnaResult').classList.add('hidden');
+      return;
+    }
+
+    const chosen  = PORTFOLIO.filter(v => dnaSelected.includes(v.id));
+    const allTags = [...new Set(chosen.flatMap(v => v.tags))];
+    const best    = [...PORTFOLIO].sort((a,b) =>
+      (b.scores.speed+b.scores.quality+b.scores.reels+b.scores.motion) -
+      (a.scores.speed+a.scores.quality+a.scores.reels+a.scores.motion)
+    )[0];
+
+    gel('dnaTags').innerHTML = allTags.map(t => `<span class="dna-tag">${t}</span>`).join('');
+    gel('dnaMatchName').textContent = best.editorId;
+    gel('dnaResult').classList.remove('hidden');
+
+    activeOrder = {
+      editorId: best.editorId, level: best.level,
+      type: 'Style DNA Match', price: 350000,
+      deadline: '12 soat', tags: allTags,
+    };
+  }
+
+  gel('btnDnaReset').addEventListener('click', () => {
+    dnaSelected = [];
+    updateDna();
+  });
+
+  gel('btnDnaOrder').addEventListener('click', () => {
+    if (activeOrder) openPayModal(activeOrder);
+  });
+
+  /* ══════════════════════════════════════════════════════
+     EDITORS MATRIX
+  ══════════════════════════════════════════════════════ */
+  function renderEditors() {
+    const list = gel('editorsList');
+    list.innerHTML = '';
+
+    [...PORTFOLIO]
+      .sort((a,b) => b.rating - a.rating)
+      .forEach((v, idx) => {
+        const ratingColor = v.rating >= 8 ? '#22c55e' : v.rating >= 5 ? '#f59e0b' : '#f87171';
+        const rank = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '';
+        const card = document.createElement('div');
+        card.className = 'editor-card';
+        card.innerHTML = `
+          <div class="editor-card-head">
+            <div class="editor-card-name">${rank} ${v.editorId}</div>
+            <span class="editor-badge">${v.level}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px">
+            <span style="font-size:13px;font-weight:900;color:${ratingColor}">${v.rating}/10</span>
+            <span style="font-size:10px;color:var(--gray-2)">${v.price} so'm</span>
+          </div>
+          <div class="skill-list">
+            ${[['SPEED',v.scores.speed],['QUALITY',v.scores.quality],['REELS',v.scores.reels],['MOTION',v.scores.motion]]
+              .map(([n,val]) => `
+                <div class="skill-row">
+                  <span class="skill-name">${n}</span>
+                  <div class="skill-track"><div class="skill-fill" style="width:${val}%"></div></div>
+                  <span class="skill-val">${val}</span>
+                </div>`).join('')}
+          </div>
+          <div class="editor-card-footer">
+            <button class="cta-btn" style="margin-top:12px" data-eid="${v.id}">
+              Bu editor bilan ishlash
+            </button>
+          </div>`;
+
+        card.querySelector('[data-eid]').addEventListener('click', () => {
+          openPayModal({
+            editorId: v.editorId, level: v.level,
+            type: v.cat, price: v.minPrice, deadline: '24 soat',
+          });
+        });
+
+        list.appendChild(card);
+      });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     MY ORDERS
+  ══════════════════════════════════════════════════════ */
+  const STATUS = {
+    pending:  { dot:'s-pending',  label:'Kutilmoqda',    prog:15 },
+    demo_ready:{ dot:'s-demo',    label:'Demo tayyor',   prog:55 },
+    approved: { dot:'s-approved', label:'Tasdiqlandi',   prog:80 },
+    revision: { dot:'s-revision', label:'Qayta ishlash', prog:40 },
+    done:     { dot:'s-done',     label:'Yakunlandi',    prog:100 },
+  };
+
+  function renderMyOrders() {
+    if (orders.length === 0) {
+      gel('myOrdersEmpty').classList.remove('hidden');
+      gel('myOrdersList').classList.add('hidden');
+      return;
+    }
+    gel('myOrdersEmpty').classList.add('hidden');
+    gel('myOrdersList').classList.remove('hidden');
+
+    const list = gel('myOrdersList');
+    list.innerHTML = '';
+
+    orders.forEach(o => {
+      const st      = STATUS[o.status] || STATUS.pending;
+      const deposit = Math.round(o.price * 0.2);
+      const remain  = o.price - deposit;
+      const date    = new Date(o.createdAt).toLocaleDateString('uz-UZ');
+      const card    = document.createElement('div');
+      card.className = 'order-card';
+      card.innerHTML = `
+        <div class="order-card-head">
+          <div>
+            <div class="order-card-name">${o.editorId}</div>
+            <div class="order-card-date">${date}</div>
+          </div>
+          <div class="status-pill">
+            <div class="status-dot ${st.dot}"></div>${st.label}
+          </div>
+        </div>
+        <div class="order-meta">
+          <div class="order-meta-row"><span>Tur:</span><strong>${o.type}</strong></div>
+          <div class="order-meta-row"><span>Muddat:</span><strong>${o.deadline}</strong></div>
+          <div class="order-meta-row"><span>Narx:</span><strong>${o.price.toLocaleString()} so'm</strong></div>
+          <div class="order-meta-row"><span>20% Avans:</span><strong>${deposit.toLocaleString()} so'm ${o.depositPaid?'✓':''}</strong></div>
+          <div class="order-meta-row"><span>Qoldi (80%):</span><strong>${remain.toLocaleString()} so'm</strong></div>
+        </div>
+        <div class="order-progress">
+          <div class="prog-track"><div class="prog-fill" style="width:${st.prog}%"></div></div>
+          <div class="prog-steps"><span>Avans</span><span>Demo</span><span>Tasdiqlash</span><span>Tayyor</span></div>
+        </div>
+        <div id="oa-${o.id}">${buildOrderAction(o)}</div>`;
+
+      wireOrderActions(card, o);
+      list.appendChild(card);
+    });
+  }
+
+  function buildOrderAction(o) {
+    if (o.status === 'demo_ready') {
+      return `<button class="cta-btn" data-action="demo">DEMONI KO'RISH</button>`;
+    }
+    if (o.status === 'approved') {
+      return `<button class="cta-btn" data-action="final">80% TO'LASH — ZIP OLISH</button>`;
+    }
+    if (o.status === 'done') {
+      return `<button class="cta-btn" style="opacity:.5" disabled>YAKUNLANDI ✓</button>`;
+    }
+    return '';
+  }
+
+  function wireOrderActions(card, o) {
+    const demoBtn  = card.querySelector('[data-action="demo"]');
+    const finalBtn = card.querySelector('[data-action="final"]');
+    if (demoBtn)  demoBtn.addEventListener('click',  () => openDemoModal(o.id));
+    if (finalBtn) finalBtn.addEventListener('click', () => openFinalModal(o.id));
+  }
+
+  /* ══════════════════════════════════════════════════════
+     EDITOR: PORTFOLIO YUKLASH (mock)
+  ══════════════════════════════════════════════════════ */
+  gel('btnAddWork').addEventListener('click', () => {
+    if (tg?.sendData) {
+      tg.sendData(JSON.stringify({ action: 'editor_add_work' }));
+    }
+    showToast('Bot orqali video yuklang', 'ok');
+  });
+
+  function renderEditorPortfolio() {
+    const grid = gel('editorPortfolioGrid');
+    grid.innerHTML = '';
+    // Mock: 2 ta ish
+    PORTFOLIO.slice(0,2).forEach(v => {
+      const card = document.createElement('div');
+      card.className = 'port-card';
+      card.innerHTML = `
+        <div class="port-thumb" style="background:${v.bg}">
+          <div class="port-thumb-inner">
+            <div class="port-play">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="port-body">
+          <span class="port-cat">${v.cat}</span>
+          <div class="port-editor">${v.editorId}</div>
+          <div class="port-tags">${v.tags.map(t => `<span class="port-tag">${t}</span>`).join('')}</div>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function renderEditorOrders() {
+    const list = gel('editorOrdersList');
+    list.innerHTML = '';
+    // Editor uchun pending buyurtmalar
+    const edOrders = orders.filter(o => o.status === 'pending' || o.status === 'revision');
+    if (edOrders.length === 0) {
+      list.innerHTML = `<div class="empty-state"><p>Hozircha faol buyurtma yo'q</p></div>`;
+      return;
+    }
+    edOrders.forEach(o => {
+      const card = document.createElement('div');
+      card.className = 'order-card';
+      card.innerHTML = `
+        <div class="order-card-head">
+          <div class="order-card-name">${o.type}</div>
+          <div class="status-pill"><div class="status-dot s-pending"></div>Aktiv</div>
+        </div>
+        <div class="order-meta">
+          <div class="order-meta-row"><span>Muddat:</span><strong>${o.deadline}</strong></div>
+          <div class="order-meta-row"><span>Narx:</span><strong>${o.price.toLocaleString()} so'm</strong></div>
+          ${o.status === 'revision'
+            ? `<div class="order-meta-row"><span>Feedback:</span><strong style="color:#f59e0b">${o.feedbackText || '—'}</strong></div>`
+            : ''}
+        </div>
+        <button class="cta-btn" style="margin-top:8px" data-upload="${o.id}">
+          Demo yuklash → /upload_demo ${o.id}
+        </button>`;
+      list.appendChild(card);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     PAY MODAL  (20% avans)
+  ══════════════════════════════════════════════════════ */
+  function openPayModal(data) {
+    activeOrder    = data;
+    selectedMethod = null;
+    const deposit  = Math.round(data.price * 0.2);
+
+    gel('psSumType').textContent    = data.type;
+    gel('psSumDeadline').textContent = data.deadline;
+    gel('psSumEditor').textContent  = `${data.editorId} (${data.level})`;
+    gel('psSumTotal').textContent   = data.price.toLocaleString() + " so'm";
+    gel('psSumDeposit').textContent = deposit.toLocaleString() + " so'm";
+    gel('payModal').classList.remove('hidden');
+
+    qsa('#payModal .pay-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  gel('btnPayClose').addEventListener('click', () => gel('payModal').classList.add('hidden'));
+
+  // To'lov usuli tanlash
+  qsa('#payModal .pay-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.final) return;
+      qsa('#payModal .pay-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedMethod = btn.dataset.method;
+    });
+  });
+
+  gel('btnConfirmPay').addEventListener('click', () => {
+    if (!selectedMethod) {
+      showToast("To'lov usulini tanlang", 'err'); return;
+    }
+    if (!activeOrder) return;
+
+    const deposit = Math.round(activeOrder.price * 0.2);
+    const amount  = deposit * 100; // tiyin
+    const url     = (PAY_LINKS[selectedMethod] || '#').replace('AMOUNT', amount);
+
+    // Buyurtmani saqlash
+    const order = addOrder({ ...activeOrder, payMethod: selectedMethod });
+
+    // Bot ga xabar
+    if (tg?.sendData) {
+      tg.sendData(JSON.stringify({
+        action:      'create_escrow_order',
+        orderId:     order.id,
+        editor:      order.editorId,
+        type:        order.type,
+        deadline:    order.deadline,
+        totalPrice:  order.price,
+        depositPrice: deposit,
+        payMethod:   selectedMethod,
+        tags:        order.tags || [],
+      }));
+    }
+
+    gel('payModal').classList.add('hidden');
+    showToast("To'lov sahifasi ochilmoqda...", 'ok');
+
+    // To'lov ilovasiga yo'naltirish
+    setTimeout(() => {
+      window.open(url, '_blank');
+    }, 600);
+
+    // My orders ga o'tish
+    setTimeout(() => {
+      switchTab('myorders', 'client');
+    }, 1200);
+  });
+
+  /* ══════════════════════════════════════════════════════
+     DEMO MODAL  (Feedback limit: max 2)
+  ══════════════════════════════════════════════════════ */
+  function openDemoModal(orderId) {
+    activeOrderId = orderId;
+    const order   = orders.find(o => o.id === orderId);
+    if (!order) return;
+
+    const left = 2 - (order.feedbackUsed || 0);
+    gel('feedbackLeft').textContent = left + ' / 2';
+    gel('feedbackArea').classList.add('hidden');
+    gel('feedbackError').classList.add('hidden');
+    gel('feedbackText').value = '';
+    gel('demoModal').classList.remove('hidden');
+
+    // Feedback tugmasi: limit tugaganda disable
+    gel('btnFeedback').disabled = left <= 0;
+    gel('btnFeedback').textContent = left <= 0
+      ? 'Feedback imkoniyati tugadi'
+      : 'Feedback yuborish';
+  }
+
+  gel('btnDemoClose').addEventListener('click', () => gel('demoModal').classList.add('hidden'));
+
+  // ROZIMAN — 80% to'lovga o'tish
+  gel('btnApprove').addEventListener('click', () => {
+    const order = orders.find(o => o.id === activeOrderId);
+    if (!order) return;
+    order.status = 'approved';
+    saveOrders();
+
+    if (tg?.sendData) {
+      tg.sendData(JSON.stringify({ action: 'approve_demo', orderId: activeOrderId }));
+    }
+
+    gel('demoModal').classList.add('hidden');
+    openFinalModal(activeOrderId);
+  });
+
+  // Feedback tugmasini bosish
+  gel('btnFeedback').addEventListener('click', () => {
+    const order = orders.find(o => o.id === activeOrderId);
+    if (!order || (order.feedbackUsed || 0) >= 2) {
+      showToast('Feedback imkoniyati tugadi', 'err'); return;
+    }
+    gel('feedbackArea').classList.toggle('hidden');
+  });
+
+  // Feedback yuborish (AI moderation bilan)
+  gel('btnSendFeedback').addEventListener('click', () => {
+    const text  = gel('feedbackText').value.trim();
+    if (!text) { showToast("Matn kiriting", 'err'); return; }
+
+    const result = moderate(text);
+
+    if (!result.clean) {
+      gel('feedbackError').classList.remove('hidden');
+      gel('feedbackErrorText').textContent =
+        result.violations.join(', ') + ' — shaxsiy ma\'lumot taqiqlanadi.';
+      if (tg?.sendData) {
+        tg.sendData(JSON.stringify({
+          action: 'feedback_blocked', orderId: activeOrderId,
+          violations: result.violations,
+        }));
+      }
+      return;
+    }
+
+    // Feedback tozalandi — yuborish
+    const order = orders.find(o => o.id === activeOrderId);
+    if (!order) return;
+
+    order.feedbackUsed = (order.feedbackUsed || 0) + 1;
+    order.status       = 'revision';
+    order.feedbackText = text;
+    saveOrders();
+
+    if (tg?.sendData) {
+      tg.sendData(JSON.stringify({
+        action:   'send_feedback',
+        orderId:  activeOrderId,
+        feedback: text,
+        attempt:  order.feedbackUsed,
+      }));
+    }
+
+    gel('demoModal').classList.add('hidden');
+    showToast('Feedback yuborildi ✓', 'ok');
+    renderMyOrders();
+  });
+
+  /* ══════════════════════════════════════════════════════
+     FINAL MODAL  (80% to'lov → ZIP)
+  ══════════════════════════════════════════════════════ */
+  function openFinalModal(orderId) {
+    activeOrderId       = orderId;
+    selectedFinalMethod = null;
+    const order = orders.find(o => o.id === orderId);
+    if (!order) return;
+
+    const deposit = Math.round(order.price * 0.2);
+    const remain  = order.price - deposit;
+
+    gel('finalTotal').textContent  = order.price.toLocaleString()  + " so'm";
+    gel('finalPaid').textContent   = deposit.toLocaleString()       + " so'm";
+    gel('finalRemain').textContent = remain.toLocaleString()        + " so'm";
+    gel('unlockBox').querySelector('.unlock-sub').textContent =
+      "To'lovdan so'ng avtomatik unlock";
+    gel('finalModal').classList.remove('hidden');
+
+    qsa('#finalModal .pay-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  gel('btnFinalClose').addEventListener('click', () => gel('finalModal').classList.add('hidden'));
+
+  qsa('#finalModal .pay-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      qsa('#finalModal .pay-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedFinalMethod = btn.dataset.method;
+    });
+  });
+
+  gel('btnConfirmFinal').addEventListener('click', () => {
+    if (!selectedFinalMethod) {
+      showToast("To'lov usulini tanlang", 'err'); return;
+    }
+    const order = orders.find(o => o.id === activeOrderId);
+    if (!order) return;
+
+    const deposit = Math.round(order.price * 0.2);
+    const remain  = order.price - deposit;
+    const amount  = remain * 100;
+    const url     = (PAY_LINKS[selectedFinalMethod] || '#').replace('AMOUNT', amount);
+
+    order.status    = 'done';
+    order.finalPaid = true;
+    saveOrders();
+
+    if (tg?.sendData) {
+      tg.sendData(JSON.stringify({
+        action:   'final_payment_confirmed',
+        orderId:  activeOrderId,
+        payMethod: selectedFinalMethod,
+      }));
+    }
+
+    // Unlock animatsiya
+    gel('unlockBox').querySelector('svg').outerHTML =
+      `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+      </svg>`;
+    gel('unlockBox').querySelector('.unlock-sub').textContent = 'Yuklab olinyapti...';
+    gel('unlockBox').style.borderColor = '#22c55e';
+    gel('unlockBox').style.borderStyle = 'solid';
+
+    setTimeout(() => {
+      window.open(url, '_blank');
+      gel('finalModal').classList.add('hidden');
+      showToast('ZIP fayl yuborildi ✓', 'ok');
+      renderMyOrders();
+    }, 1000);
+  });
+
+  /* ══════════════════════════════════════════════════════
+     TOAST
+  ══════════════════════════════════════════════════════ */
+  let toastTimer = null;
+
+  function showToast(msg, type = '') {
+    const t = gel('toast');
+    t.textContent = msg;
+    t.className   = 'toast ' + type;
+    void t.offsetWidth;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  /* ══════════════════════════════════════════════════════
+     INIT
+  ══════════════════════════════════════════════════════ */
+  renderShowcase();
+  renderDnaGrid();
+  renderEditors();
+  renderEditorPortfolio();
+
+  // Editor earnings mock
+  gel('editorScore').textContent   = '8.4 / 10';
+  gel('editorPending').textContent = '320,000 so\'m';
+  gel('editorTotal').textContent   = '1,240,000 so\'m';
+
+  // Score warning (3 dan past bo'lsa)
+  const mockScore = 8.4;
+  if (mockScore < 3) gel('scoreWarn').classList.remove('hidden');
+
+  // Dev helper: simulatsiya
+  window._setDemoReady = (idx = 0) => {
+    if (orders[idx]) {
+      orders[idx].status = 'demo_ready';
+      saveOrders();
+      showToast('Demo tayyor!', 'ok');
+    }
+  };
+
 });
